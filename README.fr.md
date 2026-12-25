@@ -97,6 +97,10 @@ Ne publiez jamais la clé privée (`.gitignore` refuse les `*.pem`, sauf la clé
 
 ## Crédits et licence
 
-Par **Demon00GrandSport**, écrit avec Claude (Anthropic). MPL-2.0
+Par **Demon00GrandSport**, écrit avec Claude (Anthropic). Les projets et
+auteurs sur lesquels celui-ci s'appuie sont cités dans
+**[CREDITS.md](CREDITS.md)** : NBTFoundry, inotbarnacle (iDriveDeck), emdzej
+(ediabasx-docs-sgbd), aollin et timurrrr (RaceChrono DIY), Omnibus-Type
+(Saira), LVGL, et d'autres. MPL-2.0
 ([LICENSE](LICENSE)) ; mentions des tiers dans [legal/NOTICE.txt](legal/NOTICE.txt).
 BMW, iDrive et NBT sont des marques de BMW AG.

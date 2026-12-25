@@ -48,7 +48,7 @@ version (0.10.1, older look): [docs/media](docs/media).
    [NBTFoundry](https://github.com/NBTFoundry) (manager, installer, mobile-app).
 2. Add this project's developer key in the phone app (Developer keys):
    [release/developer-public.pem](release/developer-public.pem).
-3. Send [prebuilt/track-0.16.1.nbt](prebuilt) to the car and approve it on the
+3. Send the latest package, [prebuilt/track-0.16.1.nbt](prebuilt), to the car and approve it on the
    iDrive screen.
 4. Open **Circuit** from the iDrive menu.
 
@@ -96,6 +96,9 @@ Never commit the private key (`.gitignore` refuses `*.pem` except the public one
 
 ## Credits and licence
 
-By **Demon00GrandSport**, written with Claude (Anthropic). MPL-2.0
+By **Demon00GrandSport**, written with Claude (Anthropic). The projects and
+authors this one relies on are named in **[CREDITS.md](CREDITS.md)**:
+NBTFoundry, inotbarnacle (iDriveDeck), emdzej (ediabasx-docs-sgbd), aollin and
+timurrrr (RaceChrono DIY), Omnibus-Type (Saira), LVGL, and more. MPL-2.0
 ([LICENSE](LICENSE)); third-party notices in [legal/NOTICE.txt](legal/NOTICE.txt).
 BMW, iDrive and NBT are trademarks of BMW AG.
