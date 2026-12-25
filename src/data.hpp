@@ -100,10 +100,19 @@ struct Fix {
 
 const float kTyreNoTemp = -1000.0f;
 
+/* A Store's content, to hand to another process. */
+struct StoreImage {
+  float value[kChannels];
+  uint64_t at[kChannels];
+  bool has[kChannels];
+};
+
 class Store {
  public:
   Store();
   ~Store();
+  void image(StoreImage* out) const;
+  void load(const StoreImage& from);
   void set(Channel ch, float value, uint64_t now_ms);
   /* False when there is no value newer than `max_age_ms`. */
   bool get(Channel ch, uint64_t now_ms, unsigned max_age_ms, float* out) const;

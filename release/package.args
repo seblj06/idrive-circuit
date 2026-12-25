@@ -14,7 +14,7 @@ nbt_6.5_armv7
 --bridge-uses
 show,controller
 --bridge-optional
-status,live-settings,car-data,diag,most,net,wifi,touch
+status,live-settings,car-data,diag,most,net,wifi,touch,service
 --bridge-most
 rx:05.*.C01,rx:05.*.C02,rx:05.*.C09,rx:05.*.C18,rx:05.*.CFA,rx:05.*.CFD,rx:05.*.CFE
 --bridge-cds
@@ -50,14 +50,14 @@ racechrono|Pont RaceChrono|off|off,on
 debug_log|Debug log|off|off,on
 # What the phone app shows before an install.
 --property
-Licence|MPL-2.0; LVGL MIT; Montserrat OFL-1.1
+Licence|MPL-2.0; LVGL MIT; Saira OFL-1.1
 --text
-Circuit : chrono GPS, pneus, temperatures, carburant, G-metre, graphes.
+Circuit : chrono GPS, pneus, temperatures, carburant, graphes.
 --text=
 --text
-Lit moteur, boite, DSC et direction. Deux commandes sur demande : flash des
+Lit moteur, boite, DSC, direction. Sur demande : feux (FEM, REM) et
 --text
-feux a l'arret (FEM), clapet d'echappement meme en roulant (moteur).
+clapet d'echappement. Continue en arriere-plan.
 --text=
 --text
 Ne pas manipuler en roulant.

@@ -27,6 +27,7 @@
 #include "bridge.hpp"
 #include "nbt/app/wifi.hpp"
 #include "nbt/wifi_wire.h"
+#include "link.hpp"
 #include "ui.hpp"
 
 namespace {
@@ -239,6 +240,161 @@ void write_shot(const nbt::ui::Frame& frame, const char* path) {
 
 enum Confirm { kConfirmNone, kConfirmLine, kConfirmReset };
 
+/* Where a finger was put, in the screen's own terms: what both processes
+ * understand. */
+track::Event where_is(const track::Screen& screen, int x, int y) {
+  track::Event e;
+  memset(&e, 0, sizeof(e));
+  e.magic = track::Picture::kMagic;
+  e.kind = track::Event::kTap;
+  e.tab = screen.tab_at(x, y);
+  e.flap_row = screen.flap_row_at(x, y);
+  e.light_row = screen.light_row_at(x, y);
+  e.wheel = screen.tyre_at(x, y);
+  e.rev = screen.rev_tile_at(x, y) ? 1 : 0;
+  return e;
+}
+
+/* The car's two networks, a line each ("" when down): an answer takes a moment. */
+void ask_nets(nbt::app::Wifi* wifi, char net[2][96]) {
+  static const char* const kNets[2] = {"Point d'acc\xC3\xA8s", "Wi-Fi Direct"};
+  for (int i = 0; i < 2; ++i) {
+    nbt_wifi_ap ap;
+    memset(&ap, 0, sizeof(ap));
+    net[i][0] = 0;
+    if (wifi->ask(i == 0 ? NBT_WIFI_HOTSPOT : NBT_WIFI_DIRECT, &ap, 300) && ap.up) {
+      snprintf(net[i], 96, "%s \xC2\xAB %.32s \xC2\xBB   IP %u.%u.%u.%u", kNets[i], ap.ssid[0] ? ap.ssid : "?",
+               ap.ip[0], ap.ip[1], ap.ip[2], ap.ip[3]);
+    }
+    memset(&ap, 0, sizeof(ap));  // it held passphrases
+  }
+}
+
+/* The screen process beside a service: it draws what the service sends and
+ * sends it what the driver does. Returns 0 at its end, 1 when no service
+ * answered within six seconds: the caller then runs alone, as without one. */
+int run_viewer(nbt::app::Lifecycle& lifecycle, nbt::ui::Window& window, nbt::ui::Surface& surface,
+               track::Screen& screen) {
+  static track::Picture pic;
+  static track::Store store;
+  static Favourites favourites;
+  track::ViewerLink link;
+  link.set_dir(lifecycle.data_dir());
+  window.observe(&favourites);
+  nbt::app::Wifi wifi;
+  wifi.init();
+  char nets[2][96];
+  nets[0][0] = nets[1][0] = 0;
+  uint64_t wifi_asked = 0;
+  const uint64_t began = nbt::app::monotonic_ms();
+  uint64_t tried = 0;
+  bool ever = false, have = false, shot_done = false;
+  int shown_page = -1;
+  const char* shot = getenv("TRACK_SHOT");
+  const char* shot_after_text = getenv("TRACK_SHOT_AFTER_MS");
+  const uint64_t shot_after = shot_after_text ? strtoull(shot_after_text, NULL, 10) : 3000;
+  const char* tap_env = getenv("TRACK_TAP");  // "x,y,ms": a finger, for the tests
+  int tap_x = 0, tap_y = 0, tap_after = 0;
+  bool tap_planned = tap_env && sscanf(tap_env, "%d,%d,%d", &tap_x, &tap_y, &tap_after) == 3;
+  while (!lifecycle.stopping()) {
+    const uint64_t now = nbt::app::monotonic_ms();
+    window.poll(now);
+    if (!link.connected() && (!tried || now - tried >= 300)) {
+      tried = now;
+      if (link.connect_now()) {
+        ever = true;
+        nbt::app::log_info("screen: with the service");
+      }
+    }
+    if (!ever && now - began >= 6000) {
+      nbt::app::log_info("screen: no service answered, running alone");
+      return 1;
+    }
+    for (nbt::ui::NavEvent event; window.next(now, &event);) {
+      if (event.key == nbt::ui::kNavQuit) {
+        nbt::app::log_info("BACK held: closing the screen, the service goes on");
+        lifecycle.request_stop();
+      } else if (event.key == nbt::ui::kNavTap) {
+        link.send(where_is(screen, event.x, event.y));
+      } else {
+        track::Event e;
+        memset(&e, 0, sizeof(e));
+        e.magic = track::Picture::kMagic;
+        e.kind = track::Event::kKey;
+        e.key = static_cast<int>(event.key);
+        link.send(e);
+      }
+    }
+    if (tap_planned && link.connected() && now - began >= static_cast<uint64_t>(tap_after)) {
+      tap_planned = false;
+      link.send(where_is(screen, tap_x, tap_y));
+    }
+    for (int key = 3; key <= 4; ++key) {
+      if (!favourites.take(key)) continue;
+      track::Event e;
+      memset(&e, 0, sizeof(e));
+      e.magic = track::Picture::kMagic;
+      e.kind = track::Event::kFavourite;
+      e.key = key;
+      link.send(e);
+    }
+    if (link.latest(&pic)) have = true;
+    if (have) {
+      const bool live = link.connected();
+      if (pic.page != shown_page && pic.page >= 0 && pic.page <= 8) {
+        shown_page = pic.page;
+        screen.show_page(shown_page);
+      }
+      store.load(pic.store);
+      pic.circuit[sizeof(pic.circuit) - 1] = pic.source[sizeof(pic.source) - 1] = 0;
+      pic.banner[sizeof(pic.banner) - 1] = pic.status_line[sizeof(pic.status_line) - 1] = 0;
+      track::Status status;
+      status.circuit = pic.has_circuit ? pic.circuit : NULL;
+      status.tyre_edit = pic.tyre_edit;
+      status.rev_edit = pic.rev_edit;
+      status.fuel_laps = pic.fuel_laps;
+      status.source = live ? pic.source : "SERVICE ARRETE";
+      status.banner = pic.has_banner ? pic.banner : NULL;
+      status.shown_lap_ms = pic.shown_lap_ms;
+      screen.safety(live && pic.safety, (now / 300) % 2 == 0);
+      screen.flash(live && pic.flash);
+      screen.update(store, pic.lap, pic.limits, status, now);
+      if (shown_page == track::Screen::kDashPage) screen.update_dash(store, pic.lap, pic.limits, status, now);
+      if (shown_page == 4) screen.update_graphs(pic.history);
+      if (shown_page == 7) screen.update_flap(pic.flap);
+      if (shown_page == 6) screen.update_lights(pic.lights);
+      if (shown_page == 5) {
+        // The service may not be told the car's networks: the screen asks then.
+        if (!pic.bridge.net[0][0] && !pic.bridge.net[1][0]) {
+          if (wifi.available() && (!wifi_asked || now - wifi_asked >= 15000)) {
+            wifi_asked = now;
+            ask_nets(&wifi, nets);
+          }
+          memcpy(pic.bridge.net, nets, sizeof(nets));
+        }
+        screen.update_bridge(pic.bridge);
+      }
+      if (shown_page == 2) screen.update_drive(pic.drive);
+      if (shown_page == 3) {
+        const int count = pic.row_count < 0 ? 0 : pic.row_count > 200 ? 200 : pic.row_count;
+        screen.update_laps(pic.rows, count, pic.best_ms);
+      }
+      if (shown_page == 1) screen.update_test(pic.test, now);
+    }
+    bool changed = false;
+    lifecycle.tick(now, have ? pic.status_line : "Pret", &changed);
+    (void)lifecycle.consume_show_requested();
+    window.show(surface);
+    if (shot && !shot_done && have && now - began >= shot_after) {
+      write_shot(window.frame(), shot);
+      shot_done = true;
+      nbt::app::log_info("picture written");
+    }
+    window.wait(50);
+  }
+  return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -254,7 +410,10 @@ int main(int argc, char** argv) {
   /* 2. The window on a user launch; a health check draws off screen. */
   nbt::ui::Window window;
   const nbt::ui::WindowConfig look = {"Circuit", 0, 0, false, NULL, 0};
-  if (!window.open(lifecycle, look)) return 1;
+  /* The service (capability `service`) has neither: it goes on when iDrive
+   * takes the screen, and the screen process draws what it sends (link.hpp). */
+  const bool service = lifecycle.is_service();
+  if (!service && !window.open(lifecycle, look)) return 1;
 
   /* 3. The screen and the sources, also in a health check. */
   static nbt::ui::Surface surface;
@@ -267,11 +426,33 @@ int main(int argc, char** argv) {
   static track::Demo demo;
 
   bool rebound = false;
-  if (!surface.bind(window.frame(), false, &rebound)) return 1;
-  screen.build(surface.screen(), window.width(), window.height());
+  if (!service) {
+    if (!surface.bind(window.frame(), false, &rebound)) return 1;
+    screen.build(surface.screen(), window.width(), window.height());
+  }
+
+  const bool user = lifecycle.is_user_mode();
+  /* With a service granted, this process only draws; the car is the service's. */
+  bool viewer = !service && user && lifecycle.has_cap("service");
+  static track::ServiceLink server;
+  static track::Picture pic;
+  if (service && !server.start(lifecycle.data_dir())) nbt::app::log_info("service: the screen cannot join");
+
+  nbt::app::log_info("ready, %dx%d, caps %s%s%s", service ? 0 : window.width(), service ? 0 : window.height(),
+                     lifecycle.bridge_caps(), options.demo ? ", demo" : "",
+                     service ? ", service" : viewer ? ", screen of a service" : "");
+  if (!lifecycle.send_ready()) return 1;
+  if (viewer) {
+    if (run_viewer(lifecycle, window, surface, screen) == 0) {
+      surface.release();
+      window.close();
+      lifecycle.close_fds();
+      return 0;
+    }
+    viewer = false;  // no service after all: alone, as without one
+  }
 
   lap.set_dir(lifecycle.data_dir());
-  const bool user = lifecycle.is_user_mode();
   if (user && !options.demo) {
     if (!car.init()) nbt::app::log_info("no car data: not granted");
     diag.set_scan(options.scan, lifecycle.data_dir());
@@ -279,10 +460,6 @@ int main(int argc, char** argv) {
     if (!diag.start()) nbt::app::log_info("no diagnostics: not granted");
     tyres.init();
   }
-
-  nbt::app::log_info("ready, %dx%d, caps %s%s", window.width(), window.height(),
-                     lifecycle.bridge_caps(), options.demo ? ", demo" : "");
-  if (!lifecycle.send_ready()) return 1;
 
   /* 4. The loop, twenty times a second. */
   track::Fix fix;
@@ -331,7 +508,11 @@ int main(int argc, char** argv) {
   uint64_t tyre_edit_ms = 0;
   Taps taps;
   Favourites favourites;
-  window.observe(&favourites);
+  if (!service) window.observe(&favourites);
+  /* What the screen process sent, kept until the loop takes it. */
+  track::Event remote_tap;
+  memset(&remote_tap, 0, sizeof(remote_tap));
+  bool has_remote_tap = false, remote_fav3 = false, remote_fav4 = false, had_screen = false;
   const char* tap_env = getenv("TRACK_TAP");  // "x,y,ms": a finger, for the tests
   int tap_x = 0, tap_y = 0, tap_after = 0;
   bool tap_planned = tap_env && sscanf(tap_env, "%d,%d,%d", &tap_x, &tap_y, &tap_after) == 3;
@@ -361,10 +542,10 @@ int main(int argc, char** argv) {
   const char* page_env = getenv("TRACK_PAGE");
   int page = page_env && *page_env >= '0' && *page_env <= '8' ? *page_env - '0'
                                                                : static_cast<int>(track::Screen::kDashPage);
-  screen.show_page(page);
+  if (!service) screen.show_page(page);
   if (user && !options.demo) {
-    diag.set_probes(page == 1);
-    diag.set_wheels(page == 2);
+    diag.set_probes(!service && page == 1);
+    diag.set_wheels(!service && page == 2);
   }
   /* Each wheel's own measure against the car's speed (the tyres' sizes),
    * learnt going straight at a steady pace. */
@@ -381,8 +562,33 @@ int main(int argc, char** argv) {
 
   while (!lifecycle.stopping()) {
     const uint64_t now = nbt::app::monotonic_ms();
-    window.poll(now);
-    for (nbt::ui::NavEvent event; window.next(now, &event);) {
+    if (!service) window.poll(now);
+    /* The driver's moves: the window's, or those the screen process sent. */
+    struct Moves {
+      static bool next(bool service, nbt::ui::Window* window, track::ServiceLink* server, uint64_t now,
+                       nbt::ui::NavEvent* event, track::Event* tap, bool* has_tap, bool* fav3, bool* fav4) {
+        if (!service) return window->next(now, event);
+        track::Event e;
+        while (server->next(&e)) {
+          if (e.kind == track::Event::kKey) {
+            event->key = static_cast<nbt::ui::NavKey>(e.key);
+            event->x = event->y = 0;
+            if (event->key == nbt::ui::kNavQuit || event->key == nbt::ui::kNavTap) continue;
+            return true;
+          }
+          if (e.kind == track::Event::kTap) {
+            *tap = e;
+            *has_tap = true;
+          } else if (e.kind == track::Event::kFavourite) {
+            if (e.key == 3) *fav3 = true;
+            if (e.key == 4) *fav4 = true;
+          }
+        }
+        return false;
+      }
+    };
+    for (nbt::ui::NavEvent event;
+         Moves::next(service, &window, &server, now, &event, &remote_tap, &has_remote_tap, &remote_fav3, &remote_fav4);) {
       switch (event.key) {
         case nbt::ui::kNavQuit:
           nbt::app::log_info("BACK held: closing");
@@ -416,7 +622,7 @@ int main(int argc, char** argv) {
           page = track::Screen::page_step(page, event.key == nbt::ui::kNavNext ? 1 : -1);
           if (page != 6 && !diag.lights_safety()) diag.lights_stop();
           confirm = kConfirmNone;
-          screen.show_page(page);
+          if (!service) screen.show_page(page);
           if (user && !options.demo) {
             diag.set_probes(page == 1);
             diag.set_wheels(page == 2);
@@ -503,27 +709,37 @@ int main(int argc, char** argv) {
     }
     {
       int x = 0, y = 0;
-      const bool tapped = taps.take(&x, &y);
-      const int tab = tapped ? screen.tab_at(x, y) : -1;
+      bool tapped = false;
+      track::Event where;
+      memset(&where, 0, sizeof(where));
+      if (service) {
+        tapped = has_remote_tap;
+        where = remote_tap;
+        has_remote_tap = false;
+      } else if (taps.take(&x, &y)) {
+        tapped = true;
+        where = where_is(screen, x, y);
+      }
+      const int tab = tapped ? where.tab : -1;
       if (tapped && tab < 0 && page == 7) {
-        const int row = screen.flap_row_at(x, y);
-        if (row >= 0) flap_chosen = row;
+        const int row = where.flap_row;
+        if (row >= 0 && row < 3) flap_chosen = row;
       }
       if (tapped && tab < 0 && page == 6 && !diag.lights_busy()) {
-        const int row = screen.light_row_at(x, y);
-        if (row >= 0) light_pattern = row;
+        const int row = where.light_row;
+        if (row >= 0 && row < track::kLightPatterns) light_pattern = row;
       }
-      if (tab >= 0 && tab != page) {  // a finger on a page's name
+      if (tab >= 0 && tab <= 8 && tab != page) {  // a finger on a page's name
         page = tab;
         if (page != 6 && !diag.lights_safety()) diag.lights_stop();
         confirm = kConfirmNone;
-        screen.show_page(page);
+        if (!service) screen.show_page(page);
         if (user && !options.demo) {
           diag.set_probes(page == 1);
           diag.set_wheels(page == 2);
         }
         nbt::app::log_info("page: %s", kPages[page]);
-      } else if (tapped && tab < 0 && page == track::Screen::kDashPage && screen.rev_tile_at(x, y)) {
+      } else if (tapped && tab < 0 && page == track::Screen::kDashPage && where.rev) {
         if (rev_edit) {
           rev_done = true;  // a finger on it again: kept below
         } else {
@@ -532,7 +748,7 @@ int main(int argc, char** argv) {
           nbt::app::log_info("rev limit: being set");
         }
       } else if (tapped && tab < 0 && page == 0) {
-        const int wheel = screen.tyre_at(x, y);
+        const int wheel = where.wheel >= 0 && where.wheel < 4 ? where.wheel : -1;
         if (wheel >= 0 || tyre_edit >= 0) {
           if (tyre_edit >= 0) {
             own_targets = true;
@@ -567,7 +783,7 @@ int main(int argc, char** argv) {
 
     /* Favourite key 3, on any page: the lamps' strobe, or the end of the
      * pattern playing. The same checks as from the lamps' page. */
-    if (favourites.take(3) && user && !options.demo && diag.available()) {
+    if ((service ? remote_fav3 : favourites.take(3)) && user && !options.demo && diag.available()) {
       if (diag.lights_busy()) {
         diag.lights_stop();
       } else {
@@ -577,7 +793,7 @@ int main(int argc, char** argv) {
     }
 
     /* Favourite key 4, on any page: the safety car's flashing, on and off. */
-    if (favourites.take(4) && user && !options.demo && diag.available()) {
+    if ((service ? remote_fav4 : favourites.take(4)) && user && !options.demo && diag.available()) {
       if (diag.lights_busy()) {
         diag.lights_stop();
       } else {
@@ -585,7 +801,28 @@ int main(int argc, char** argv) {
         diag.lights_start(track::kSafetyDirect);
       }
     }
-    screen.safety(diag.lights_safety(), (nbt::app::monotonic_ms() / 300) % 2 == 0);
+    remote_fav3 = remote_fav4 = false;
+    /* The screen process gone (iDrive took the screen, or it was closed): the
+     * standing patterns end, what was being set is kept; the safety car, the
+     * timing and RaceChrono go on. */
+    const bool watched = !service || server.connected();
+    if (service && had_screen && !watched) {
+      if (!diag.lights_safety()) diag.lights_stop();
+      if (tyre_edit >= 0) {
+        tyre_edit = -1;
+        own_targets = true;
+        save_targets(lifecycle.data_dir(), options.limits.tyre_target);
+      }
+      if (rev_edit) rev_done = true;
+      confirm = kConfirmNone;
+    }
+    had_screen = service && watched;
+    if (service && user && !options.demo) diag.set_probes(watched && page == 1);
+    if (service) {
+      pic.safety = diag.lights_safety();
+    } else {
+      screen.safety(diag.lights_safety(), (nbt::app::monotonic_ms() / 300) % 2 == 0);
+    }
 
     /* The graphs: a reading every five seconds, whatever page is shown. */
     if (!history_ms || now - history_ms >= history_every) {
@@ -707,7 +944,12 @@ int main(int argc, char** argv) {
     {  // the rev limit reached: the whole screen red, three times a second
       float rpm = 0;
       const bool over = !rev_edit && store.get(track::kRpm, now, 1000, &rpm) && rpm >= options.limits.rev_limit;
-      screen.flash(over && (now / 166) % 2 == 0);
+      const bool flash = over && (now / 166) % 2 == 0;
+      if (service) {
+        pic.flash = flash;
+      } else {
+        screen.flash(flash);
+      }
     }
     status.banner = tyre_edit >= 0
                         ? "Molette : cible du pneu\nOPTION : prendre l'actuelle"
@@ -715,8 +957,23 @@ int main(int argc, char** argv) {
                         ? "Appuyer encore :\nligne de chrono ICI"
                         : confirm == kConfirmReset ? "OPTION encore :\nremettre la session \xC3\xA0 z\xC3\xA9ro"
                                                    : notice;
-    screen.update(store, lap, options.limits, status, now);
-    if (page == track::Screen::kDashPage) screen.update_dash(store, lap, options.limits, status, now);
+    if (service) {
+      store.image(&pic.store);
+      pic.lap = lap;
+      pic.limits = options.limits;
+      pic.tyre_edit = status.tyre_edit;
+      pic.rev_edit = status.rev_edit;
+      pic.fuel_laps = status.fuel_laps;
+      pic.shown_lap_ms = status.shown_lap_ms;
+      pic.has_circuit = status.circuit != NULL;
+      snprintf(pic.circuit, sizeof(pic.circuit), "%s", status.circuit ? status.circuit : "");
+      snprintf(pic.source, sizeof(pic.source), "%s", status.source ? status.source : "");
+      pic.has_banner = status.banner != NULL;
+      snprintf(pic.banner, sizeof(pic.banner), "%s", status.banner ? status.banner : "");
+    } else {
+      screen.update(store, lap, options.limits, status, now);
+      if (page == track::Screen::kDashPage) screen.update_dash(store, lap, options.limits, status, now);
+    }
     /* The bridge follows its setting. */
     {
       const bool want = options.racechrono && user && !options.demo && diag.available();
@@ -738,9 +995,13 @@ int main(int argc, char** argv) {
       }
       if (!stream) stream_failed = false;
       // RaceChrono reading: the wheels' speeds and the brake pressure are asked whatever the page.
-      diag.set_wheels(page == 2 || stream_a.connected() || stream_b.connected() || bridge.connected());
+      diag.set_wheels((watched && page == 2) || stream_a.connected() || stream_b.connected() || bridge.connected());
     }
-    if (page == 4) screen.update_graphs(history);
+    if (service) {
+      pic.history = history;
+    } else if (page == 4) {
+      screen.update_graphs(history);
+    }
     if (page == 7) {
       track::FlapView flap;
       flap.state = diag.flap_state();
@@ -748,7 +1009,11 @@ int main(int argc, char** argv) {
       flap.nrc = diag.flap_nrc();
       flap.chosen = flap_chosen;
       flap.possible = user && !options.demo && diag.available();
-      screen.update_flap(flap);
+      if (service) {
+        pic.flap = flap;
+      } else {
+        screen.update_flap(flap);
+      }
     }
     if (page == 6) {
       track::LightsView lights;
@@ -759,7 +1024,11 @@ int main(int argc, char** argv) {
       lights.code = diag.lights_code();
       lights.taken = diag.lights_taken();
       lights.possible = user && !options.demo && diag.available();
-      screen.update_lights(lights);
+      if (service) {
+        pic.lights = lights;
+      } else {
+        screen.update_lights(lights);
+      }
     }
     if (page == 5) {
       bridge_view.state = !options.racechrono ? 0 : !bridge.running() ? 1 : bridge.connected() ? 3 : 2;
@@ -772,19 +1041,13 @@ int main(int argc, char** argv) {
       // The car's two networks, asked now and then (an answer takes a moment).
       if (wifi.available() && (!wifi_asked || now - wifi_asked >= 15000)) {
         wifi_asked = now;
-        static const char* const kNets[2] = {"Point d'acc\xC3\xA8s", "Wi-Fi Direct"};
-        for (int i = 0; i < 2; ++i) {
-          nbt_wifi_ap ap;
-          memset(&ap, 0, sizeof(ap));
-          bridge_view.net[i][0] = 0;
-          if (wifi.ask(i == 0 ? NBT_WIFI_HOTSPOT : NBT_WIFI_DIRECT, &ap, 300) && ap.up) {
-            snprintf(bridge_view.net[i], sizeof(bridge_view.net[i]), "%s \xC2\xAB %.32s \xC2\xBB   IP %u.%u.%u.%u", kNets[i],
-                     ap.ssid[0] ? ap.ssid : "?", ap.ip[0], ap.ip[1], ap.ip[2], ap.ip[3]);
-          }
-          memset(&ap, 0, sizeof(ap));  // it held passphrases
-        }
+        ask_nets(&wifi, bridge_view.net);
       }
-      screen.update_bridge(bridge_view);
+      if (service) {
+        pic.bridge = bridge_view;
+      } else {
+        screen.update_bridge(bridge_view);
+      }
     }
     if (page == 2) {
       track::DriveView view;
@@ -830,9 +1093,19 @@ int main(int argc, char** argv) {
           view.slip[w] = (view.wheel[w] * wheel_gain[w] - ref) * 100.0f / ref;
         }
       }
-      screen.update_drive(view);
+      if (service) {
+        pic.drive = view;
+      } else {
+        screen.update_drive(view);
+      }
     } else if (page == 3) {
-      screen.update_laps(rows, row_count, lap.best_ms());
+      if (service) {
+        memcpy(pic.rows, rows, sizeof(pic.rows));
+        pic.row_count = row_count;
+        pic.best_ms = lap.best_ms();
+      } else {
+        screen.update_laps(rows, row_count, lap.best_ms());
+      }
     }
     if (page == 1) {
       track::TestView view;
@@ -846,7 +1119,11 @@ int main(int argc, char** argv) {
       view.sprint = sprint.state();
       view.t100_ms = sprint.t100_ms();
       view.t200_ms = sprint.t200_ms();
-      screen.update_test(view, now);
+      if (service) {
+        pic.test = view;
+      } else {
+        screen.update_test(view, now);
+      }
     }
 
     bool changed = false;
@@ -864,6 +1141,17 @@ int main(int argc, char** argv) {
     }
     (void)lifecycle.consume_show_requested();
 
+    if (service) {
+      pic.magic = track::Picture::kMagic;
+      pic.version = track::Picture::kVersion;
+      pic.size = sizeof(pic);
+      ++pic.sequence;
+      pic.page = page;
+      snprintf(pic.status_line, sizeof(pic.status_line), "%s", lap.timing() ? "Chrono" : "Pret");
+      server.send(pic);
+      server.wait(50);
+      continue;
+    }
     window.show(surface);
     if (shot && !shot_done && now - began >= shot_after) {
       write_shot(window.frame(), shot);
@@ -872,6 +1160,7 @@ int main(int argc, char** argv) {
     }
     window.wait(50);
   }
+  server.stop();
 
   /* 5. A clean end. */
   bridge.stop();
@@ -883,8 +1172,10 @@ int main(int argc, char** argv) {
     log_lap(what, lap.best_ms(), session_stats, store, nbt::app::monotonic_ms());
   }
   diag.stop();
-  surface.release();
-  window.close();
+  if (!service) {
+    surface.release();
+    window.close();
+  }
   lifecycle.close_fds();
   return 0;
 }

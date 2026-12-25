@@ -33,6 +33,9 @@ controls (exhaust flap, lamp patterns).
 | FEUX | Lamp patterns at standstill, strobe, and a "safety car" indicator pattern |
 | CLAPET | Exhaust flap: auto / open / closed |
 
+From 0.17.0 the lap timer, the RaceChrono bridge and the safety car go on in
+the background when you leave the application's screen.
+
 ## Screenshots
 
 Taken from the application running on a PC with made-up data (demo source):
@@ -64,7 +67,7 @@ the engine page and the lap list are empty there, as they need the real car.
 2. Add this project's developer key in the phone app (Car › Developer keys):
    [release/developer-public.pem](release/developer-public.pem), fingerprint
    `e019 de70 4392 3cc6`.
-3. Send the latest package, [prebuilt/track-0.16.1.nbt](prebuilt), to the car and approve it on the
+3. Send the latest package, [prebuilt/track-0.17.0.nbt](prebuilt), to the car and approve it on the
    iDrive screen.
 4. Open **Circuit** from the iDrive menu.
 

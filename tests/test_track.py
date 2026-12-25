@@ -195,7 +195,7 @@ class PackageTest(unittest.TestCase):
                 self.assertIn("bridge-uses=show,controller\n", out)
             else:
                 self.assertIn("bridge-uses=show,controller,runner\n", out)
-            self.assertIn("bridge-optional=status,live-settings,car-data,diag,most,net,wifi,touch\n", out)
+            self.assertIn("bridge-optional=status,live-settings,car-data,diag,most,net,wifi,touch,service\n", out)
             self.assertIn("bridge-net=tcp:35000@uap0+wfd0,tcp:35001@uap0+wfd0,tcp:35002@uap0+wfd0\n", out)
 
 

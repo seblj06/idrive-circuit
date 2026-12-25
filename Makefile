@@ -25,7 +25,7 @@ FORM ?= native
 BUILD_DIR ?= build
 OBJ_DIR := $(BUILD_DIR)/obj
 
-APP_VERSION ?= 0.16.1
+APP_VERSION ?= 0.17.0
 APP_SEQ ?= 1
 APP_KEY ?=
 # Sibling NBTFoundry checkouts; override as needed. The SDK is built into
@@ -46,7 +46,7 @@ endif
 
 # --- Our sources. An upstream project goes in third_party/ as a submodule,
 # unmodified, compiled from its own source list with -w. ---
-APP_SRC := src/main.cpp src/data.cpp src/lap.cpp src/ui.cpp src/bridge.cpp
+APP_SRC := src/main.cpp src/data.cpp src/lap.cpp src/ui.cpp src/bridge.cpp src/link.cpp
 # The app's fonts, Saira Semi Condensed (tools/make_track_fonts.py): generated C.
 APP_CSRC := src/fonts/track_fonts_numbers_64.c src/fonts/track_fonts_numbers_104.c src/fonts/track_fonts_numbers_112.c src/fonts/track_fonts_gear_200.c \
 	$(foreach s,18 24 28 36 48,src/fonts/track_fonts_latin_$(s).c)

@@ -103,7 +103,7 @@ the developer's key accepted, then send the package.
 **Get the two files onto the phone**
 
 - the public key: [release/developer-public.pem](../release/developer-public.pem);
-- the package: `track-0.16.1.nbt`, in [prebuilt](../prebuilt) or in this
+- the package: `track-0.17.0.nbt`, in [prebuilt](../prebuilt) or in this
   repository's [Releases](../../../releases).
 
 **Add the developer key**
@@ -120,7 +120,7 @@ applications can: add only keys you trust.
 
 **Send the package**
 
-1. Phone app, **More** › **Downloads** › **Add a file**: choose `track-0.16.1.nbt`.
+1. Phone app, **More** › **Downloads** › **Add a file**: choose `track-0.17.0.nbt`.
 2. Start the install from the app. The car's screen shows "Developer key:"
    with the name you gave, and what the application asks for (car data,
    diagnostics, network).
@@ -165,7 +165,25 @@ The interface is in French.
 Favourite keys reach the application only while it is on screen, and iDrive
 reacts to them as well.
 
-## 7. First session on track
+## 7. Running in the background
+
+From version 0.17.0, Circuit runs in two parts: a service without a screen,
+which reads the car, and the screen, which draws.
+
+- When you leave Circuit's screen (back to iDrive, navigation, music), the
+  **lap timer, the graphs, the RaceChrono bridge and the safety car go on**.
+- The standing lamp patterns (AVANT, ARRIÈRE, CROISÉ, SHOW, STROBO) end when
+  the screen is left. The safety car goes on.
+- Back on Circuit you find the same page and the session in progress.
+- To **stop everything**, the service included: in NBT Manager's app menu,
+  hold the knob's push on Circuit.
+- With "Start with the car" on for Circuit in NBT Manager, the service starts
+  with the car.
+
+If NBT Manager does not grant the service, Circuit works as before, in one
+part that stops with the screen.
+
+## 8. First session on track
 
 1. Open Circuit before leaving: the tyre sensors wake up once the car moves.
 2. On the CIRCUIT page, cross the line and push the knob twice (or do it
@@ -174,7 +192,7 @@ reacts to them as well.
    kept and found again within 3 km of their line.
 4. Drive on the DASH page. The whole screen flashes red at your rev limit.
 
-## 8. Lamps and exhaust flap
+## 9. Lamps and exhaust flap
 
 - **AVANT, ARRIÈRE, CROISÉ, SHOW, STROBO**: standing only (3 km/h at most).
 - **SAFETY CAR**: the front module's hazard function, in short flashes.
@@ -187,11 +205,11 @@ These go through the car's diagnostics. At the end the application switches
 the outputs off and gives control back to the modules. Closed track only,
 at your own risk.
 
-## 9. RaceChrono
+## 10. RaceChrono
 
 See [racechrono.md](racechrono.md): ready-made vehicle profile and channel table.
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 - **The app menu does not appear in iDrive**: the head unit is not coded for
   apps (chapter 1), or it was not restarted after the installation.
@@ -204,9 +222,10 @@ See [racechrono.md](racechrono.md): ready-made vehicle profile and channel table
 - **Anything else**: set "Debug log" to on, reproduce, fetch the
   application's log with the phone app and open an issue with it.
 
-## 11. Known limits
+## 12. Known limits
 
 - Tested on one car.
 - Refresh rates depend on how fast the car answers.
 - Direct lamp control lights one corner after the other, not all four exactly together.
-- The application must stay on screen to work.
+- Running in the background (0.17.0) has been tried on a PC only, not on the car yet.
+- Favourite keys are seen only while Circuit is on screen.

@@ -31,6 +31,22 @@ Store::Store() {
 
 Store::~Store() { pthread_mutex_destroy(&mu_); }
 
+void Store::image(StoreImage* out) const {
+  pthread_mutex_lock(&mu_);
+  memcpy(out->value, value_, sizeof(value_));
+  memcpy(out->at, at_, sizeof(at_));
+  memcpy(out->has, has_, sizeof(has_));
+  pthread_mutex_unlock(&mu_);
+}
+
+void Store::load(const StoreImage& from) {
+  pthread_mutex_lock(&mu_);
+  memcpy(value_, from.value, sizeof(value_));
+  memcpy(at_, from.at, sizeof(at_));
+  memcpy(has_, from.has, sizeof(has_));
+  pthread_mutex_unlock(&mu_);
+}
+
 void Store::set(Channel ch, float value, uint64_t now_ms) {
   pthread_mutex_lock(&mu_);
   value_[ch] = value;

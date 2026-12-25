@@ -229,3 +229,16 @@ RaceChrono reads it (its "raw" begins at the identifier's last byte: the
 equations' offsets are the frame's plus one). Two values were wrong: a
 sleeping tyre's temperature was the application's own "not known" (-1000),
 now 0, and the consumption was the raw fuel counter, now left out.
+
+## A service that goes on in the background (0.17.0)
+
+With NBT Manager's `service` capability (docs/service-bridge.md) the package's
+one program runs twice. The service (`NBT_ROLE=service`, no screen) reads the
+car, times the laps, keeps the graphs, serves RaceChrono and plays the lamps;
+it goes on when iDrive takes the screen or the screen is closed. The screen
+process only draws: it sends what the driver does (`track::Event`) and is sent
+what to show twenty times a second (`track::Picture`, the Screen's arguments)
+over `<data>/service.sock` (`src/link.cpp`). The screen gone, the standing lamp
+patterns end; the safety car, the timing and RaceChrono go on. Without the
+grant, or when no service answers within six seconds, there is one process as
+before. `tests/test_service.py` runs both.

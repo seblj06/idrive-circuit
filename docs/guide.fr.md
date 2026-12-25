@@ -108,7 +108,7 @@ temps : faire accepter la clé du développeur, puis envoyer le paquet.
 **Récupérer les deux fichiers sur le téléphone**
 
 - la clé publique : [release/developer-public.pem](../release/developer-public.pem) ;
-- le paquet : `track-0.16.1.nbt`, dans [prebuilt](../prebuilt) ou dans les
+- le paquet : `track-0.17.0.nbt`, dans [prebuilt](../prebuilt) ou dans les
   [Releases](../../../releases) de ce dépôt.
 
 **Ajouter la clé développeur**
@@ -126,7 +126,7 @@ de NBTFoundry : n'ajoutez que des clés en lesquelles vous avez confiance.
 **Envoyer le paquet**
 
 1. App téléphone, **More** › **Downloads** › **Add a file** : choisir
-   `track-0.16.1.nbt`.
+   `track-0.17.0.nbt`.
 2. Lancer l'installation depuis l'app. L'écran de la voiture affiche
    « Developer key: » suivi du nom donné, et ce que l'app demande (données de
    la voiture, diagnostic, réseau).
@@ -169,7 +169,25 @@ Dans NBT Manager, réglages de l'app Circuit :
 Les touches mémoire ne sont vues que si Circuit est à l'écran, et l'iDrive y
 réagit aussi de son côté.
 
-## 7. Premier roulage sur circuit
+## 7. Fonctionnement en arrière-plan
+
+Depuis la version 0.17.0, Circuit tourne en deux parties : un service sans
+écran, qui lit la voiture, et l'écran, qui affiche.
+
+- Quand vous quittez l'écran de Circuit (retour à l'iDrive, GPS, musique), le
+  **chrono, les graphes, le pont RaceChrono et le safety car continuent**.
+- Les séquences de feux à l'arrêt (AVANT, ARRIÈRE, CROISÉ, SHOW, STROBO)
+  s'arrêtent quand l'écran est quitté. Le safety car, lui, continue.
+- En revenant sur Circuit, vous retrouvez la même page et la session en cours.
+- Pour **tout arrêter**, service compris : dans le menu des apps de NBT
+  Manager, maintenir l'appui de la molette sur Circuit.
+- Avec « Start with the car » activé pour Circuit dans NBT Manager, le
+  service démarre avec la voiture.
+
+Si NBT Manager n'accorde pas le service, Circuit fonctionne comme avant, en
+une seule partie qui s'arrête avec l'écran.
+
+## 8. Premier roulage sur circuit
 
 1. Ouvrir Circuit avant de partir : les capteurs de pneus se réveillent en roulant.
 2. Sur la page CIRCUIT, passer la ligne et appuyer deux fois sur la molette
@@ -178,7 +196,7 @@ réagit aussi de son côté.
    sont gardés et retrouvés automatiquement à moins de 3 km de leur ligne.
 4. Rouler sur la page DASH. L'écran entier clignote en rouge au rupteur réglé.
 
-## 8. Feux et clapet
+## 9. Feux et clapet
 
 - **AVANT, ARRIÈRE, CROISÉ, SHOW, STROBO** : seulement à l'arrêt (3 km/h maxi).
 - **SAFETY CAR** : fonction warnings du module avant, par flashs courts.
@@ -192,12 +210,12 @@ Ces commandes passent par le diagnostic de la voiture. À la fin, l'app
 éteint les sorties et rend la main aux modules. Usage sur circuit fermé
 uniquement, sous votre responsabilité.
 
-## 9. RaceChrono
+## 10. RaceChrono
 
 Voir [racechrono.fr.md](racechrono.fr.md) : profil véhicule prêt à importer
 et tableau des canaux.
 
-## 10. En cas de problème
+## 11. En cas de problème
 
 - **Le menu des apps n'apparaît pas dans l'iDrive** : l'autoradio n'est pas
   codé pour les apps (chapitre 1), ou il n'a pas été redémarré après l'installation.
@@ -210,9 +228,10 @@ et tableau des canaux.
 - **Autre chose** : mettre « Debug log » sur on, reproduire, récupérer le
   journal de l'app avec l'app téléphone et ouvrir un ticket avec ce journal.
 
-## 11. Limites connues
+## 12. Limites connues
 
 - Testé sur une seule voiture.
 - La fréquence de rafraîchissement dépend des réponses de la voiture.
 - Les commandes de feux directes allument un coin après l'autre, pas les 4 exactement ensemble.
-- L'app doit rester à l'écran pour fonctionner.
+- Le fonctionnement en arrière-plan (0.17.0) n'a été essayé que sur PC, pas encore sur la voiture.
+- Les touches mémoire ne sont vues que lorsque Circuit est à l'écran.

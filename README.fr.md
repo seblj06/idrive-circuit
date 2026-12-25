@@ -33,6 +33,9 @@ pont vers RaceChrono, et quelques commandes (clapet d'échappement, feux).
 | FEUX | Séquences de feux à l'arrêt, stroboscope, et un mode « safety car » sur les clignotants |
 | CLAPET | Clapet d'échappement : auto / ouvert / fermé |
 
+Depuis la 0.17.0, le chrono, le pont RaceChrono et le safety car continuent
+en arrière-plan quand vous quittez l'écran de l'app.
+
 ## Captures
 
 Prises sur l'application tournant sur PC avec des données inventées (source
@@ -66,7 +69,7 @@ de la vraie voiture.
 2. Ajouter la clé développeur de ce projet dans l'app téléphone (Car ›
    Developer keys) : [release/developer-public.pem](release/developer-public.pem),
    empreinte `e019 de70 4392 3cc6`.
-3. Envoyer [prebuilt/track-0.16.1.nbt](prebuilt) à la voiture et valider sur
+3. Envoyer [prebuilt/track-0.17.0.nbt](prebuilt) à la voiture et valider sur
    l'écran iDrive.
 4. Ouvrir **Circuit** depuis le menu iDrive.
 
