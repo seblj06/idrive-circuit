@@ -1,0 +1,101 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+# Circuit — a track-day dash for BMW iDrive 6 (NBT Evo)
+
+**English** · [Français](README.fr.md)
+
+A track-day application that runs on the car's own iDrive screen, under
+[NBT Manager](https://github.com/NBTFoundry/manager) (NBTFoundry). Lap timer,
+big readable dash, tyres, temperatures, graphs, a RaceChrono bridge, and a few
+controls (exhaust flap, lamp patterns).
+
+![Dash](docs/img/dash.png)
+
+> **Read this first.** Installing software on a head unit can brick it
+> ([DISCLAIMER.md](DISCLAIMER.md)). This application also *sends diagnostic
+> commands* to the car (exhaust flap, lamps). Flashing lamps or indicators on
+> a public road is illegal in most countries: the lamp pages are for a closed
+> track or a standing car, at your own risk. Never operate the screen while
+> driving. Not affiliated with BMW AG.
+
+## What it does
+
+| Page | Content |
+| --- | --- |
+| DASH | 30 shift lights (500–8000 rpm), gear, 4 tyre pressures and temperatures, oil, coolant, gearbox, intake, fuel. Whole screen flashes red at the rev limit you set |
+| CIRCUIT | GPS lap timer (the track is learned on site), gap to best lap, tyres with a target pressure per wheel, temperatures, fuel, g meter |
+| MOTEUR | Engine values read from the engine computer (boost, rail pressure, lambda, timing…) |
+| PILOTAGE | Throttle, brake pressure, steering, four wheel speeds, torque |
+| TOURS | List of laps |
+| GRAPHES | 15 minutes of the main temperatures and the tyre pressures |
+| R.CHRONO | RaceChrono bridge: status, address, channel list |
+| FEUX | Lamp patterns at standstill, strobe, and a "safety car" indicator pattern |
+| CLAPET | Exhaust flap: auto / open / closed |
+
+Screenshots of every page: [docs/img](docs/img). Demo video of an earlier
+version (0.10.1, older look): [docs/media](docs/media).
+
+## Tested on
+
+- BMW M2 F87 (N55, DCT), iDrive NBT Evo ID6, NBT Manager 0.32.4.
+- Other F-series cars with NBT Evo may work for the pages that only read
+  iDrive's own car data. The diagnostic parts use this car's module addresses
+  and identifiers (engine 0x12, gearbox 0x18, DSC 0x29, steering 0x30, front
+  body module 0x40, rear body module 0x72): **untested elsewhere**.
+
+## Quick start
+
+1. Install NBT Manager on the head unit and pair the phone app: follow
+   [NBTFoundry](https://github.com/NBTFoundry) (manager, installer, mobile-app).
+2. Add this project's developer key in the phone app (Developer keys):
+   [release/developer-public.pem](release/developer-public.pem).
+3. Send [prebuilt/track-0.16.1.nbt](prebuilt) to the car and approve it on the
+   iDrive screen.
+4. Open **Circuit** from the iDrive menu.
+
+The complete walk-through, from an untouched car to data in RaceChrono:
+**[docs/guide.md](docs/guide.md)**.
+
+## Documentation
+
+- [docs/guide.md](docs/guide.md) — installation and use, A to Z
+- [docs/racechrono.md](docs/racechrono.md) — RaceChrono setup, ready-made vehicle profile, channel table
+- [docs/car-notes.md](docs/car-notes.md) — what was decoded on the F87 (identifiers, lamp functions, outputs)
+- [docs/DEVLOG.md](docs/DEVLOG.md) — version-by-version developer notes
+- [README.fr.md](README.fr.md), [docs/guide.fr.md](docs/guide.fr.md), [docs/racechrono.fr.md](docs/racechrono.fr.md) — en français
+
+## Build from source
+
+Needs the [SDK](https://github.com/NBTFoundry/sdk) and the
+[manager](https://github.com/NBTFoundry/manager) checked out beside this
+folder (`../sdk` with `make toolchain` done, `../manager`).
+
+```sh
+make -j"$(nproc)" host test            # desktop build and tests
+TRACK_DEMO=1 ./build/nbt-track-host    # run it on a PC with made-up data
+make native                            # the car's binary (QNX 6.5, ARMv7)
+make APP_KEY=/path/to/your-key.pem APP_SEQ=3000 package
+```
+
+Packages are signed. To publish your own build, make your own key (this
+project used RSA 3072) and give its public half to the people who install it:
+
+```sh
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out my-key.pem
+openssl pkey -in my-key.pem -pubout -out developer-public.pem
+```
+
+Never commit the private key (`.gitignore` refuses `*.pem` except the public one).
+
+## Links
+
+- [NBTFoundry](https://github.com/NBTFoundry): [manager](https://github.com/NBTFoundry/manager) · [sdk](https://github.com/NBTFoundry/sdk) · [installer](https://github.com/NBTFoundry/installer) · [mobile-app](https://github.com/NBTFoundry/mobile-app)
+- [RaceChrono](https://racechrono.com) · [DIY devices tutorial](https://racechrono.com/article/2572) · [equations](https://racechrono.com/support/equations)
+- [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck) — notes used for the engine page
+- [ediabasx-docs-sgbd](https://github.com/emdzej/ediabasx-docs-sgbd) — module references used for the lamp outputs
+- [Saira](https://github.com/Omnibus-Type/Saira) — the typeface (SIL OFL 1.1)
+
+## Credits and licence
+
+By **Demon00GrandSport**, written with Claude (Anthropic). MPL-2.0
+([LICENSE](LICENSE)); third-party notices in [legal/NOTICE.txt](legal/NOTICE.txt).
+BMW, iDrive and NBT are trademarks of BMW AG.
