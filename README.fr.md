@@ -8,7 +8,9 @@ voiture, sous [NBT Manager](https://github.com/NBTFoundry/manager)
 (NBTFoundry). Chrono, grand afficheur lisible, pneus, températures, graphes,
 pont vers RaceChrono, et quelques commandes (clapet d'échappement, feux).
 
-![Dash](docs/img/dash.png)
+![La page DASH en fonctionnement](docs/img/dash.gif)
+
+**[Voir la vidéo de démonstration d'une minute](docs/media/circuit-demo.mp4)** (toutes les pages, légendes en français).
 
 > **À lire avant tout.** Installer un logiciel sur l'autoradio peut le rendre
 > inutilisable ([DISCLAIMER.md](DISCLAIMER.md)). Cette application *envoie
@@ -31,8 +33,21 @@ pont vers RaceChrono, et quelques commandes (clapet d'échappement, feux).
 | FEUX | Séquences de feux à l'arrêt, stroboscope, et un mode « safety car » sur les clignotants |
 | CLAPET | Clapet d'échappement : auto / ouvert / fermé |
 
-Captures de chaque page : [docs/img](docs/img). Vidéo de démonstration d'une
-version antérieure (0.10.1, ancien habillage) : [docs/media](docs/media).
+## Captures
+
+Prises sur l'application tournant sur PC avec des données inventées (source
+démo) : la page moteur et la liste des tours y sont vides, elles ont besoin
+de la vraie voiture.
+
+| | |
+| --- | --- |
+| ![DASH](docs/img/dash.png) DASH | ![Rupteur : tout l'écran clignote en rouge](docs/img/dash-rupteur-flash.png) Rupteur : tout l'écran clignote en rouge |
+| ![Réglage du rupteur](docs/img/dash-reglage-rupteur.png) Réglage du rupteur | ![CIRCUIT](docs/img/circuit.png) CIRCUIT |
+| ![MOTEUR](docs/img/moteur.png) MOTEUR | ![PILOTAGE](docs/img/pilotage.png) PILOTAGE |
+| ![TOURS](docs/img/tours.png) TOURS | ![GRAPHES](docs/img/graphes.png) GRAPHES |
+| ![R.CHRONO](docs/img/racechrono.png) R.CHRONO | ![FEUX](docs/img/feux.png) FEUX, safety car actif : cadre orange sur toutes les pages |
+| ![CLAPET](docs/img/clapet.png) CLAPET | |
+
 
 ## Testé sur
 

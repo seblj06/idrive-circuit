@@ -8,7 +8,9 @@ A track-day application that runs on the car's own iDrive screen, under
 big readable dash, tyres, temperatures, graphs, a RaceChrono bridge, and a few
 controls (exhaust flap, lamp patterns).
 
-![Dash](docs/img/dash.png)
+![The DASH page, running](docs/img/dash.gif)
+
+**[Watch the one-minute demo video](docs/media/circuit-demo.mp4)** (all pages, captions in French).
 
 > **Read this first.** Installing software on a head unit can brick it
 > ([DISCLAIMER.md](DISCLAIMER.md)). This application also *sends diagnostic
@@ -31,8 +33,20 @@ controls (exhaust flap, lamp patterns).
 | FEUX | Lamp patterns at standstill, strobe, and a "safety car" indicator pattern |
 | CLAPET | Exhaust flap: auto / open / closed |
 
-Screenshots of every page: [docs/img](docs/img). Demo video of an earlier
-version (0.10.1, older look): [docs/media](docs/media).
+## Screenshots
+
+Taken from the application running on a PC with made-up data (demo source):
+the engine page and the lap list are empty there, as they need the real car.
+
+| | |
+| --- | --- |
+| ![DASH](docs/img/dash.png) DASH | ![Rev limit: the whole screen flashes red](docs/img/dash-rupteur-flash.png) Rev limit: the whole screen flashes red |
+| ![Setting the rev limit](docs/img/dash-reglage-rupteur.png) Setting the rev limit | ![CIRCUIT](docs/img/circuit.png) CIRCUIT |
+| ![MOTEUR](docs/img/moteur.png) MOTEUR | ![PILOTAGE](docs/img/pilotage.png) PILOTAGE |
+| ![TOURS](docs/img/tours.png) TOURS | ![GRAPHES](docs/img/graphes.png) GRAPHES |
+| ![R.CHRONO](docs/img/racechrono.png) R.CHRONO | ![FEUX](docs/img/feux.png) FEUX, safety car on: amber frame on every page |
+| ![CLAPET](docs/img/clapet.png) CLAPET | |
+
 
 ## Tested on
 
