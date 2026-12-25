@@ -51,7 +51,8 @@ de la vraie voiture.
 
 ## Testé sur
 
-- BMW M2 F87 (N55, DCT), iDrive NBT Evo ID6, NBT Manager 0.32.4.
+- BMW M2 F87 (N55, DCT), iDrive NBT Evo ID6, NBT Manager 0.32.4 pendant le
+  développement, puis la dernière version (0.57.0 au 25 décembre 2026).
 - D'autres Série F en NBT Evo peuvent fonctionner pour les pages qui ne
   lisent que les données de l'iDrive. Les parties diagnostic utilisent les
   adresses et identifiants de cette voiture (moteur 0x12, boîte 0x18, DSC

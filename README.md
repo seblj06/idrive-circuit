@@ -50,7 +50,8 @@ the engine page and the lap list are empty there, as they need the real car.
 
 ## Tested on
 
-- BMW M2 F87 (N55, DCT), iDrive NBT Evo ID6, NBT Manager 0.32.4.
+- BMW M2 F87 (N55, DCT), iDrive NBT Evo ID6, NBT Manager 0.32.4 during
+  development, then the latest release (0.57.0 on 25 December 2026).
 - Other F-series cars with NBT Evo may work for the pages that only read
   iDrive's own car data. The diagnostic parts use this car's module addresses
   and identifiers (engine 0x12, gearbox 0x18, DSC 0x29, steering 0x30, front

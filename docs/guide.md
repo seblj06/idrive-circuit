@@ -39,8 +39,8 @@ This chapter and the next two sum up NBTFoundry's documentation as it was on
 ## 2. Install NBT Manager on the car
 
 NBT Manager is what runs applications on iDrive. It is not part of this
-repository. Circuit was tested with NBT Manager 0.32.4; later versions have
-not been tried with Circuit.
+repository. Circuit was developed against NBT Manager 0.32.4, and its author
+runs it on the latest release (0.57.0 on 25 December 2026).
 
 ### With a computer (the reference way)
 

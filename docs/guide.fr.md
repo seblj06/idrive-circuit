@@ -40,8 +40,9 @@ fait foi** : [installer](https://github.com/NBTFoundry/installer),
 ## 2. Installer NBT Manager sur la voiture
 
 NBT Manager est le programme qui fait tourner des applications sur l'iDrive.
-Il ne fait pas partie de ce dépôt. Circuit a été testé avec NBT Manager
-0.32.4 ; les versions plus récentes n'ont pas été essayées avec Circuit.
+Il ne fait pas partie de ce dépôt. Circuit a été développé avec NBT Manager
+0.32.4, et son auteur l'utilise avec la dernière version (0.57.0 au 25
+décembre 2026).
 
 ### Avec un ordinateur (méthode de référence)
 
