@@ -62,8 +62,9 @@ de la vraie voiture.
 
 1. Installer NBT Manager sur l'autoradio et appairer l'app téléphone : suivre
    [NBTFoundry](https://github.com/NBTFoundry) (manager, installer, mobile-app).
-2. Ajouter la clé développeur de ce projet dans l'app téléphone (Developer
-   keys) : [release/developer-public.pem](release/developer-public.pem).
+2. Ajouter la clé développeur de ce projet dans l'app téléphone (Car ›
+   Developer keys) : [release/developer-public.pem](release/developer-public.pem),
+   empreinte `e019 de70 4392 3cc6`.
 3. Envoyer [prebuilt/track-0.16.1.nbt](prebuilt) à la voiture et valider sur
    l'écran iDrive.
 4. Ouvrir **Circuit** depuis le menu iDrive.

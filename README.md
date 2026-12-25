@@ -60,8 +60,9 @@ the engine page and the lap list are empty there, as they need the real car.
 
 1. Install NBT Manager on the head unit and pair the phone app: follow
    [NBTFoundry](https://github.com/NBTFoundry) (manager, installer, mobile-app).
-2. Add this project's developer key in the phone app (Developer keys):
-   [release/developer-public.pem](release/developer-public.pem).
+2. Add this project's developer key in the phone app (Car › Developer keys):
+   [release/developer-public.pem](release/developer-public.pem), fingerprint
+   `e019 de70 4392 3cc6`.
 3. Send the latest package, [prebuilt/track-0.16.1.nbt](prebuilt), to the car and approve it on the
    iDrive screen.
 4. Open **Circuit** from the iDrive menu.

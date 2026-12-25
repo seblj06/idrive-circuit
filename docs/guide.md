@@ -8,34 +8,128 @@ Everything from an untouched car to a track dash feeding RaceChrono. Read
 
 ## 1. What you need
 
+**The car**
+
 - A BMW with iDrive **NBT Evo (ID6)**. Tested on an M2 F87 N55 DCT.
-- A phone, and a PC for the first installation of NBT Manager.
+- The head unit must be **coded for apps**: in the HU_NBT module,
+  `REMOTE_HMI`, `A4A` and `A4A_REMOTE_APPS` set to `aktiv`. Without it iDrive
+  refuses the plugin without a message and the app menu never appears. A BMW
+  without the Apps option has them off: code them with BimmerCode (expert
+  mode) or E-Sys, then restart the head unit.
+- iDrive's Wi-Fi access point on (for the phone).
+
+**The hardware**
+
+- An **ENET cable** (the car's OBD socket to Ethernet) and a Windows, macOS
+  or Linux computer that is on the internet over Wi-Fi at the same time.
+- Or, without a computer: a Wi-Fi ENET adapter, or the ENET cable on a USB
+  Ethernet adapter plugged into the phone (Android, Ethernet tethering on).
+- A phone with Android 10 or later, or an iPhone with iOS 16.4 or later.
 - For RaceChrono: RaceChrono Pro and, ideally, an external GPS.
+
+Advice: install with the ignition on and a healthy or charging battery, and
+do not switch anything off during a write.
+
+This chapter and the next two sum up NBTFoundry's documentation as it was on
+25 December 2026. Where they differ, **their documentation is right**:
+[installer](https://github.com/NBTFoundry/installer),
+[mobile-app](https://github.com/NBTFoundry/mobile-app),
+[manager](https://github.com/NBTFoundry/manager).
 
 ## 2. Install NBT Manager on the car
 
-NBT Manager is what runs applications on iDrive. It is not part of this repository.
+NBT Manager is what runs applications on iDrive. It is not part of this
+repository. Circuit was tested with NBT Manager 0.32.4; later versions have
+not been tried with Circuit.
 
-1. Follow the [NBTFoundry](https://github.com/NBTFoundry) projects:
-   [installer](https://github.com/NBTFoundry/installer) to put it on the head
-   unit, [mobile-app](https://github.com/NBTFoundry/mobile-app) for the phone app.
-2. Pair the phone with the car as those projects describe.
+### With a computer (the reference way)
 
-Version used here: NBT Manager 0.32.4.
+1. Download the installer for your system from
+   [NBTFoundry/installer Releases](https://github.com/NBTFoundry/installer/releases).
+   The program is not signed by a publisher: Windows and macOS ask you to
+   confirm the first start.
+2. Plug the ENET cable between the OBD socket and the computer. Ignition on.
+   Keep the computer's Wi-Fi on the internet: the installer downloads the
+   newest NBT Manager release itself.
+3. Start the installer. Leave **Head unit** on **NBT EVO**.
+4. Click **Connect**. The head unit's default address and credentials are
+   already filled in.
+5. If the connection is refused, the installer offers to **enable SSH** on
+   the head unit, and only does so after you agree. The normal way goes
+   through an online service that sends diagnostic commands to the car. If
+   that fails, an offline method is offered: it is a persistent write to the
+   head unit's flash, fits only some software versions, and an interrupted
+   write can leave the unit unable to boot. Read
+   [Enabling SSH](https://github.com/NBTFoundry/installer#enabling-ssh)
+   before accepting it.
+6. Once connected, the installer says whether the head unit is coded for
+   apps. If it is not, do the coding (chapter 1) before going on.
+7. Click **Install**. The installer verifies the signed release, sends it
+   and installs it. Unplug nothing.
+8. Restart the head unit when asked. NBT Manager's app menu then appears in iDrive.
 
-## 3. Install Circuit
+The same program later updates (**Update**), collects diagnostics and removes
+NBT Manager.
 
-1. Download [release/developer-public.pem](../release/developer-public.pem)
-   and [prebuilt/track-0.16.1.nbt](../prebuilt).
-2. In the NBTFoundry phone app, add the developer key (Developer keys) with
-   the `.pem` file. The car asks you to confirm.
-3. Send the `.nbt` file to the car. The iDrive screen shows what the
-   application asks for (car data, diagnostics, network): approve.
-4. The application appears in the iDrive menu as **Circuit**.
+### With the phone alone
 
-Only the `.nbt` is installed. The rest of the repository is source code.
+In the phone app (chapter 3): **Car** tab › **Install NBT Manager on a car**.
+A five-step wizard (Prepare, Connection, Connect, Install, Finish) does the
+same over a Wi-Fi ENET adapter, or the ENET cable on a USB Ethernet adapter
+with Ethernet tethering on. Keep mobile data on.
 
-## 4. Settings
+## 3. Install the phone app and pair it
+
+1. Install **NBT Manager** on the phone. It is in open beta:
+   - Android: [Google Play](https://play.google.com/store/apps/details?id=org.nbtfoundry.manager),
+     or the [nbt-manager.apk](https://github.com/NBTFoundry/mobile-app/releases/latest/download/nbt-manager.apk) file;
+   - iPhone: [TestFlight](https://testflight.apple.com/join/qFBAC9W4);
+   - how to join the beta: [nbtfoundry.github.io/beta.html](https://nbtfoundry.github.io/beta.html).
+2. In the car, open NBT Manager from iDrive, then **Settings › Pairing › Add
+   phone**. A Wi-Fi QR code is shown for 60 seconds.
+3. On the phone, **Car** tab › **Pair a car**, and scan the code. The phone
+   joins the car's Wi-Fi.
+4. The phone and the car's screen show **six digits**. If they are the same,
+   confirm on the car.
+
+Pairing is done once per car. The phone never approves anything for you:
+every install is confirmed on the car's screen.
+
+## 4. Install Circuit
+
+Circuit is not in NBTFoundry's catalog. It is installed in two moves: have
+the developer's key accepted, then send the package.
+
+**Get the two files onto the phone**
+
+- the public key: [release/developer-public.pem](../release/developer-public.pem);
+- the package: `track-0.16.1.nbt`, in [prebuilt](../prebuilt) or in this
+  repository's [Releases](../../../releases).
+
+**Add the developer key**
+
+1. Phone app, **Car** tab › **Developer keys** › **Add a key**.
+2. **Pick a key file**: choose `developer-public.pem`. Give it a name, for
+   example `Circuit`.
+3. Check the fingerprint shown: **`e019 de70 4392 3cc6`**.
+4. **Send to the car**. The car shows the same fingerprint: confirm on the
+   car only if it matches.
+
+An application signed with a developer key can do everything NBTFoundry's own
+applications can: add only keys you trust.
+
+**Send the package**
+
+1. Phone app, **More** › **Downloads** › **Add a file**: choose `track-0.16.1.nbt`.
+2. Start the install from the app. The car's screen shows "Developer key:"
+   with the name you gave, and what the application asks for (car data,
+   diagnostics, network).
+3. Confirm on the car. **Circuit** appears in the app menu.
+
+Only the `.nbt` is installed. The rest of the repository is source code. For
+an update, send the new `.nbt`: the key stays.
+
+## 5. Settings
 
 In NBT Manager, the settings of Circuit:
 
@@ -51,7 +145,7 @@ In NBT Manager, the settings of Circuit:
 
 The interface is in French.
 
-## 5. Controls
+## 6. Controls
 
 - **Turn the knob** or **touch a tab**: change page.
 - **BACK**: cancel; held long: close the application.
@@ -71,7 +165,7 @@ The interface is in French.
 Favourite keys reach the application only while it is on screen, and iDrive
 reacts to them as well.
 
-## 6. First session on track
+## 7. First session on track
 
 1. Open Circuit before leaving: the tyre sensors wake up once the car moves.
 2. On the CIRCUIT page, cross the line and push the knob twice (or do it
@@ -80,7 +174,7 @@ reacts to them as well.
    kept and found again within 3 km of their line.
 4. Drive on the DASH page. The whole screen flashes red at your rev limit.
 
-## 7. Lamps and exhaust flap
+## 8. Lamps and exhaust flap
 
 - **AVANT, ARRIÈRE, CROISÉ, SHOW, STROBO**: standing only (3 km/h at most).
 - **SAFETY CAR**: the front module's hazard function, in short flashes.
@@ -93,20 +187,24 @@ These go through the car's diagnostics. At the end the application switches
 the outputs off and gives control back to the modules. Closed track only,
 at your own risk.
 
-## 8. RaceChrono
+## 9. RaceChrono
 
 See [racechrono.md](racechrono.md): ready-made vehicle profile and channel table.
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
+- **The app menu does not appear in iDrive**: the head unit is not coded for
+  apps (chapter 1), or it was not restarted after the installation.
 - **It will not install**: the developer key is missing, or NBT Manager is
   too old (bridge 1.21 needed).
+- **Pairing fails**: iDrive's Wi-Fi access point is off, or the QR code's 60
+  seconds are over. Start "Add phone" again.
 - **No tyre values when standing**: normal, the sensors sleep. Drive a few minutes.
 - **Lamps "not allowed"**: the diagnostics permission was not accepted at installation.
 - **Anything else**: set "Debug log" to on, reproduce, fetch the
   application's log with the phone app and open an issue with it.
 
-## 10. Known limits
+## 11. Known limits
 
 - Tested on one car.
 - Refresh rates depend on how fast the car answers.
