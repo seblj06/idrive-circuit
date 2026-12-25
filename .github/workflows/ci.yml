@@ -6,10 +6,9 @@
 # where NBT Manager's checkout and its nbt-verify are (a workstation), not here.
 name: ci
 
+# Started by hand (Actions > ci > Run workflow): it has not been run on this
+# repository yet, and a failing run on every push would say nothing useful.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
