@@ -108,7 +108,7 @@ temps : faire accepter la clé du développeur, puis envoyer le paquet.
 **Récupérer les deux fichiers sur le téléphone**
 
 - la clé publique : [release/developer-public.pem](../release/developer-public.pem) ;
-- le paquet : `track-0.18.0.nbt`, dans [prebuilt](../prebuilt) ou dans les
+- le paquet : `track-0.18.1.nbt`, dans [prebuilt](../prebuilt) ou dans les
   [Releases](../../../releases) de ce dépôt.
 
 **Ajouter la clé développeur**
@@ -126,7 +126,7 @@ de NBTFoundry : n'ajoutez que des clés en lesquelles vous avez confiance.
 **Envoyer le paquet**
 
 1. App téléphone, **More** › **Downloads** › **Add a file** : choisir
-   `track-0.18.0.nbt`.
+   `track-0.18.1.nbt`.
 2. Lancer l'installation depuis l'app. L'écran de la voiture affiche
    « Developer key: » suivi du nom donné, et ce que l'app demande (données de
    la voiture, diagnostic, réseau).

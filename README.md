@@ -83,8 +83,8 @@ the engine page and the lap list are empty there, as they need the real car.
 2. Add this project's developer key in the phone app (Car › Developer keys):
    [release/developer-public.pem](release/developer-public.pem), fingerprint
    `e019 de70 4392 3cc6`.
-3. Send the latest package, [prebuilt/track-0.18.0.nbt](prebuilt) (or the full edition,
-   `track-full-0.18.0.nbt`), to the car and approve it on the
+3. Send the latest package, [prebuilt/track-0.18.1.nbt](prebuilt) (or the full edition,
+   `track-full-0.18.1.nbt`), to the car and approve it on the
    iDrive screen.
 4. Open **Circuit** from the iDrive menu.
 

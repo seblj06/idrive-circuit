@@ -267,10 +267,12 @@ RaceChrono, both editions: the phone's side can only read (`outside()` refuses
 anything but `01` and `22`), and each connection is kept only when it came in
 on the address of an interface the signed `bridge-net` rules name (`NBT_NET`;
 `came_in_allowed` in `src/bridge.cpp`, `SIOCGIFADDR`), on top of NBT Manager's
-packet filter, which opens the three ports on `uap0` and `wfd0` alone. Should
-the car tell none of those addresses, the connection is kept and the log says
-so. The setting is named "RaceChrono (envoi Wi-Fi)" and the package's
+packet filter, which opens the three ports on `uap0` and `wfd0` alone. While
+none of those interfaces has an address the application can read, it refuses
+the connection (0.18.1; 0.18.0 kept it and logged): the phone tries again and
+is let in once an address can be checked. `tests/test_bridge.py` has the three
+cases: the right interface, another one, none with an address. The setting is named "RaceChrono (envoi Wi-Fi)" and the package's
 description says what is sent (the values shown, no GPS position), to whom
 (the phone on the car's Wi-Fi) and that it is off by default.
 
-Not yet run on the car: 0.18.0 was built and tested on a desktop only.
+Not yet run on the car: 0.18.0 and 0.18.1 were built and tested on a desktop only.

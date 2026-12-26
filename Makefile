@@ -25,7 +25,7 @@ FORM ?= native
 BUILD_DIR ?= build
 OBJ_DIR := $(BUILD_DIR)/obj
 
-APP_VERSION ?= 0.18.0
+APP_VERSION ?= 0.18.1
 # The edition. catalog (the default, what NBTFoundry's catalogue builds): the
 # application only reads the car; src/controls.cpp is not compiled and
 # release/package.args asks for no `control` permission. full: the lamps, the

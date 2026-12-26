@@ -103,7 +103,7 @@ the developer's key accepted, then send the package.
 **Get the two files onto the phone**
 
 - the public key: [release/developer-public.pem](../release/developer-public.pem);
-- the package: `track-0.18.0.nbt`, in [prebuilt](../prebuilt) or in this
+- the package: `track-0.18.1.nbt`, in [prebuilt](../prebuilt) or in this
   repository's [Releases](../../../releases).
 
 **Add the developer key**
@@ -120,7 +120,7 @@ applications can: add only keys you trust.
 
 **Send the package**
 
-1. Phone app, **More** › **Downloads** › **Add a file**: choose `track-0.18.0.nbt`.
+1. Phone app, **More** › **Downloads** › **Add a file**: choose `track-0.18.1.nbt`.
 2. Start the install from the app. The car's screen shows "Developer key:"
    with the name you gave, and what the application asks for (car data,
    diagnostics, network).

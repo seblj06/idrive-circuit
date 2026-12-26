@@ -80,6 +80,17 @@ class BridgeTest(unittest.TestCase):
             self.assertTrue(got(PORT + 1).startswith(b"$RC3"))
         self.run_app("on", kept, NBT_NET="tcp:%d@lo,tcp:%d@lo,tcp:%d@lo" % (PORT, PORT + 1, PORT + 2))
 
+        # The rules' interfaces have no address (here: they do not exist):
+        # nothing to check against, so nobody is let in.
+        def none_yet(app, units):
+            app.wait(r"racechrono: stream 1 waiting on port %d" % (PORT + 1), timeout=20)
+            self.assertEqual(got(PORT + 1), b"")
+            app.wait(r"racechrono: a stream: no address to check against yet, refused", timeout=5)
+            self.assertEqual(got(PORT), b"")
+            app.wait(r"racechrono: the adapter: no address to check against yet, refused", timeout=5)
+        self.run_app("on", none_yet, NBT_NET="tcp:%d@uap0+wfd0,tcp:%d@uap0+wfd0,tcp:%d@uap0+wfd0"
+                     % (PORT, PORT + 1, PORT + 2))
+
         other = None
         for line in Path("/proc/net/dev").read_text().splitlines()[2:]:
             name = line.split(":")[0].strip()

@@ -55,7 +55,8 @@ Off by default (setting "RaceChrono (envoi Wi-Fi)"). When on:
   listen on every address, since the phone's network may come up after the
   application; so the application checks each connection again and keeps it
   only when it arrived on the address of one of the interfaces named in
-  `NBT_NET` (`came_in_allowed` in `src/bridge.cpp`). One client at a time.
+  `NBT_NET` (`came_in_allowed` in `src/bridge.cpp`). While none of them has an
+  address it can read, it refuses every connection. One client at a time.
   No traffic leaves the car: the application never connects out.
 
 ## The full edition

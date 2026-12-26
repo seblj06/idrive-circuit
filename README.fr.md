@@ -86,8 +86,8 @@ de la vraie voiture.
 2. Ajouter la clé développeur de ce projet dans l'app téléphone (Car ›
    Developer keys) : [release/developer-public.pem](release/developer-public.pem),
    empreinte `e019 de70 4392 3cc6`.
-3. Envoyer [prebuilt/track-0.18.0.nbt](prebuilt) (ou l'édition complète,
-   `track-full-0.18.0.nbt`) à la voiture et valider sur
+3. Envoyer [prebuilt/track-0.18.1.nbt](prebuilt) (ou l'édition complète,
+   `track-full-0.18.1.nbt`) à la voiture et valider sur
    l'écran iDrive.
 4. Ouvrir **Circuit** depuis le menu iDrive.
 

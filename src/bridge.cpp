@@ -261,8 +261,10 @@ namespace {
  * this looks again at each connection: it is kept only when it came in on
  * the address of one of those interfaces. Without NBT_NET (the desktop's
  * tests, where nothing is opened) only this machine itself may connect.
- * Should the car not tell any of their addresses, the connection is kept and
- * the log says so: the filter above stays the rule. */
+ * While none of those interfaces has an address this can read (the phone's
+ * network is not up yet, or the car does not tell), there is nothing to
+ * check against, so the connection is refused; the phone tries again and is
+ * let in once an address is known. */
 bool came_in_allowed(int client, const char* what) {
   struct sockaddr_in local;
   socklen_t len = sizeof(local);
@@ -295,8 +297,8 @@ bool came_in_allowed(int client, const char* what) {
     if (theirs.sin_addr.s_addr == local.sin_addr.s_addr) return true;
   }
   if (!told) {
-    nbt::app::log_info("racechrono: %s: the interfaces' addresses are not known, kept", what);
-    return true;
+    nbt::app::log_info("racechrono: %s: no address to check against yet, refused", what);
+    return false;
   }
   nbt::app::log_info("racechrono: %s: not from the phone's network, refused", what);
   return false;
