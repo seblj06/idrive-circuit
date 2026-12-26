@@ -542,6 +542,7 @@ int main(int argc, char** argv) {
   const char* page_env = getenv("TRACK_PAGE");
   int page = page_env && *page_env >= '0' && *page_env <= '8' ? *page_env - '0'
                                                                : static_cast<int>(track::Screen::kDashPage);
+  if (!track::kControls && (page == 6 || page == 7)) page = track::Screen::kDashPage;  // not in this edition
   if (!service) screen.show_page(page);
   if (user && !options.demo) {
     diag.set_probes(!service && page == 1);
@@ -783,7 +784,8 @@ int main(int argc, char** argv) {
 
     /* Favourite key 3, on any page: the lamps' strobe, or the end of the
      * pattern playing. The same checks as from the lamps' page. */
-    if ((service ? remote_fav3 : favourites.take(3)) && user && !options.demo && diag.available()) {
+    if ((service ? remote_fav3 : favourites.take(3)) && track::kControls && user && !options.demo &&
+        diag.available()) {
       if (diag.lights_busy()) {
         diag.lights_stop();
       } else {
@@ -793,7 +795,8 @@ int main(int argc, char** argv) {
     }
 
     /* Favourite key 4, on any page: the safety car's flashing, on and off. */
-    if ((service ? remote_fav4 : favourites.take(4)) && user && !options.demo && diag.available()) {
+    if ((service ? remote_fav4 : favourites.take(4)) && track::kControls && user && !options.demo &&
+        diag.available()) {
       if (diag.lights_busy()) {
         diag.lights_stop();
       } else {

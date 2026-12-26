@@ -30,7 +30,7 @@ def talk(sock, line):
 
 
 class BridgeTest(unittest.TestCase):
-    def run_app(self, setting, check):
+    def run_app(self, setting, check, **more):
         display_proc, display = xvfb()
         holder = tempfile.TemporaryDirectory()
         tmp = Path(holder.name)
@@ -41,13 +41,15 @@ class BridgeTest(unittest.TestCase):
         units = Units(ours)
         units.start()
         try:
-            app = App({
+            env = {
                 "NBT_LAUNCH": "user", "DISPLAY": display, "LIBGL_ALWAYS_SOFTWARE": "1", "NBT_NO_AUDIO": "1",
                 "NBT_DATA_DIR": str(tmp / "data"), "NBT_CDS_DIR": str(tmp / "cds"),
                 "NBT_BRIDGE_CAPS": "show,controller,car-data,diag", "NBT_DIAG_FD": "10",
                 "NBT_SETTING_TYRES": "off", "NBT_SETTING_RACECHRONO": setting,
                 "TRACK_OBD_PORT": str(PORT), "TRACK_PAGE": "5",
-            }, pass_fds=(10,))
+            }
+            env.update(more)
+            app = App(env, pass_fds=(10,))
             check(app, units)
             self.assertEqual(app.stop(), 0)
             self.assertEqual(units.not_reads, [])
@@ -59,6 +61,41 @@ class BridgeTest(unittest.TestCase):
             theirs.close()
             os.close(10)
             holder.cleanup()
+
+    def test_a_connection_is_kept_only_from_an_interface_the_rules_name(self):
+        """NBT_NET names the interfaces NBT Manager opened the ports on: a
+        connection that came in on another one is closed at once."""
+        def got(port):
+            sock = socket.create_connection(("127.0.0.1", port), timeout=5)
+            sock.settimeout(3)
+            try:
+                return sock.recv(64)
+            except (socket.timeout, ConnectionError):
+                return b""
+            finally:
+                sock.close()
+
+        def kept(app, units):
+            app.wait(r"racechrono: stream 1 waiting on port %d" % (PORT + 1), timeout=20)
+            self.assertTrue(got(PORT + 1).startswith(b"$RC3"))
+        self.run_app("on", kept, NBT_NET="tcp:%d@lo,tcp:%d@lo,tcp:%d@lo" % (PORT, PORT + 1, PORT + 2))
+
+        other = None
+        for line in Path("/proc/net/dev").read_text().splitlines()[2:]:
+            name = line.split(":")[0].strip()
+            if name != "lo" and name.startswith(("eth", "en", "wl")):
+                other = name
+                break
+        if other is None:
+            self.skipTest("no second network interface here")
+
+        def refused(app, units):
+            app.wait(r"racechrono: stream 1 waiting on port %d" % (PORT + 1), timeout=20)
+            self.assertEqual(got(PORT + 1), b"")
+            app.wait(r"racechrono: a stream: not from the phone's network, refused", timeout=5)
+            self.assertEqual(got(PORT), b"")
+            app.wait(r"racechrono: the adapter: not from the phone's network, refused", timeout=5)
+        self.run_app("on", refused, NBT_NET="tcp:%d@%s" % (PORT, other))
 
     def test_racechrono_s_diy_device_is_sent_rc3_lines(self):
         def check(app, units):

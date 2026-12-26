@@ -108,7 +108,7 @@ temps : faire accepter la clé du développeur, puis envoyer le paquet.
 **Récupérer les deux fichiers sur le téléphone**
 
 - la clé publique : [release/developer-public.pem](../release/developer-public.pem) ;
-- le paquet : `track-0.17.0.nbt`, dans [prebuilt](../prebuilt) ou dans les
+- le paquet : `track-0.18.0.nbt`, dans [prebuilt](../prebuilt) ou dans les
   [Releases](../../../releases) de ce dépôt.
 
 **Ajouter la clé développeur**
@@ -126,7 +126,7 @@ de NBTFoundry : n'ajoutez que des clés en lesquelles vous avez confiance.
 **Envoyer le paquet**
 
 1. App téléphone, **More** › **Downloads** › **Add a file** : choisir
-   `track-0.17.0.nbt`.
+   `track-0.18.0.nbt`.
 2. Lancer l'installation depuis l'app. L'écran de la voiture affiche
    « Developer key: » suivi du nom donné, et ce que l'app demande (données de
    la voiture, diagnostic, réseau).
@@ -198,6 +198,8 @@ une seule partie qui s'arrête avec l'écran.
 
 ## 9. Feux et clapet
 
+*Ce chapitre concerne l'édition complète (`track-full-…nbt`). L'édition catalogue n'a aucune de ces deux pages et n'envoie aucune commande.*
+
 - **AVANT, ARRIÈRE, CROISÉ, SHOW, STROBO** : seulement à l'arrêt (3 km/h maxi).
 - **SAFETY CAR** : fonction warnings du module avant, par flashs courts.
 - **SAFETY CAR 2** : commande directe des clignotants avant puis arrière, 3
@@ -233,5 +235,5 @@ et tableau des canaux.
 - Testé sur une seule voiture.
 - La fréquence de rafraîchissement dépend des réponses de la voiture.
 - Les commandes de feux directes allument un coin après l'autre, pas les 4 exactement ensemble.
-- Le fonctionnement en arrière-plan (0.17.0) n'a été essayé que sur PC, pas encore sur la voiture.
+- Le fonctionnement en arrière-plan (0.17.0) et les deux éditions (0.18.0) n'ont été essayés que sur PC, pas encore sur la voiture.
 - Les touches mémoire ne sont vues que lorsque Circuit est à l'écran.

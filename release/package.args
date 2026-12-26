@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: MPL-2.0
 # The package description for tools/package.py (NBTFoundry/manager): one argument
 # per line. Bridge 1.21: an ordinary program built with the NBT toolchain,
-# started by NBT Manager itself (no runner). Optional: iDrive's car data (the
-# names src/data.cpp reads, in that order), the manager's diagnostics,
-# read-only (engine, gearbox, DSC), and the tyre messages iDrive itself
-# receives (most: receive only, nothing is sent).
+# started by NBT Manager itself (no runner). This is the catalogue edition:
+# it only reads. Optional: iDrive's car data (the names src/data.cpp reads,
+# in that order); the manager's diagnostics, class `read` alone (engine,
+# gearbox, DSC, steering: no write, no output control, no routine, no
+# session); the tyre messages iDrive itself receives (most: receive only,
+# nothing is sent); three TCP ports on the phone's networks for RaceChrono,
+# opened only with the setting on (src/bridge.cpp). The full edition, with
+# lamp and exhaust flap controls, is release/package-full.args: not this one.
 --app
 track
 --compat
@@ -20,7 +24,7 @@ rx:05.*.C01,rx:05.*.C02,rx:05.*.C09,rx:05.*.C18,rx:05.*.CFA,rx:05.*.CFD,rx:05.*.
 --bridge-cds
 navigation.GPSRawData,engine.temperature,sensors.temperatureExterior,sensors.fuel,driving.acceleration,driving.speedActual,driving.brakeContact,engine.RPMSpeed,driving.gear,driving.acceleratorPedal,driving.steeringWheel,engine.torque,engine.consumption
 --bridge-diag
-12:read+control+drive,18:read,29:read,30:read,40:read+control+drive,72:read+control+drive
+12:read,18:read,29:read,30:read
 --bridge-net
 tcp:35000@uap0+wfd0,tcp:35001@uap0+wfd0,tcp:35002@uap0+wfd0
 # Settings: key|Label|default|choices, at most 12, six choices each.
@@ -45,7 +49,7 @@ volt_min|Batterie mini (V)|12-0|11-5,12-0,12-5
 --setting
 tyres|Pneus (lecture DSC)|on|on,off
 --setting
-racechrono|Pont RaceChrono|off|off,on
+racechrono|RaceChrono (envoi Wi-Fi)|off|off,on
 --setting
 debug_log|Debug log|off|off,on
 # What the phone app shows before an install.
@@ -55,9 +59,11 @@ Licence|MPL-2.0; LVGL MIT; Saira OFL-1.1
 Circuit : chrono GPS, pneus, temperatures, carburant, graphes.
 --text=
 --text
-Lit moteur, boite, DSC, direction. Sur demande : feux (FEM, REM) et
+Lecture seule : aucune commande n'est envoyee a la voiture.
 --text
-clapet d'echappement. Continue en arriere-plan.
+RaceChrono (eteint par defaut) : envoie ces valeurs, sans position
+--text
+GPS, au telephone sur le Wi-Fi de la voiture.
 --text=
 --text
 Ne pas manipuler en roulant.

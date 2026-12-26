@@ -183,7 +183,7 @@ class PackageTest(unittest.TestCase):
                 phdr = struct.pack("<IIIIIIII", 4, 84, 0, 0, len(note), len(note), 4, 4)
                 binary, payload = tmp / "stand-in.so", bytes(elf) + phdr + note
             binary.write_bytes(payload)
-            subprocess.run(["make", "-s", "-C", str(ROOT), "package", f"FORM={FORM}", f"BUILD_DIR={tmp}",
+            subprocess.run(["make", "-s", "-C", str(ROOT), "package", "EDITION=catalog", f"FORM={FORM}", f"BUILD_DIR={tmp}",
                             f"PACKAGE_INPUT={binary}", f"APP_KEY={key}", f"NBT_MGR_DIR={MGR_DIR}",
                             f"NBT_SDK_DIR={SDK_DIR}", "APP_VERSION=0.1.0", "APP_SEQ=1000"],
                            check=True, capture_output=True)
@@ -197,6 +197,20 @@ class PackageTest(unittest.TestCase):
                 self.assertIn("bridge-uses=show,controller,runner\n", out)
             self.assertIn("bridge-optional=status,live-settings,car-data,diag,most,net,wifi,touch,service\n", out)
             self.assertIn("bridge-net=tcp:35000@uap0+wfd0,tcp:35001@uap0+wfd0,tcp:35002@uap0+wfd0\n", out)
+            # The catalogue edition (the default) may only read: no control,
+            # no clear, no lighting module.
+            self.assertIn("bridge-diag=12:read,18:read,29:read,30:read\n", out)
+            self.assertNotIn("+control", out)
+            self.assertNotIn("+drive", out)
+            # The full edition's own description carries the controls.
+            subprocess.run(["make", "-s", "-C", str(ROOT), "package", "EDITION=full", f"FORM={FORM}",
+                            f"BUILD_DIR={tmp}", f"PACKAGE_INPUT={binary}", f"APP_KEY={key}",
+                            f"NBT_MGR_DIR={MGR_DIR}", f"NBT_SDK_DIR={SDK_DIR}", "APP_VERSION=0.1.0",
+                            "APP_SEQ=1000"], check=True, capture_output=True)
+            out = subprocess.run([str(verify), str(tmp / "track-full-0.1.0.nbt"), str(public), "track",
+                                  "nbt_6.5_armv7"], check=True, capture_output=True, text=True).stdout
+            self.assertIn("bridge-diag=12:read+control+drive,18:read,29:read,30:read,"
+                          "40:read+control+drive,72:read+control+drive\n", out)
 
 
 class NoticeTest(unittest.TestCase):

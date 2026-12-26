@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: MPL-2.0
+# The FULL edition's package (make EDITION=full package), for an owner who
+# signs and installs it himself: as release/package.args, and the control
+# requests of src/controls.cpp, which the catalogue edition does not have:
+#   12 (engine)       2F 60 FD ..            the exhaust flap
+#   40 (front module) 10 03 / 10 01, 2E D5 42 .., 2F 45 01 ..   lamps, indicators
+#   72 (rear module)  10 03 / 10 01, 2E 45 01 ..                rear indicators
+# `drive`: NBT Manager never took this car for standing; the application asks
+# the speed itself before every pattern but the safety car's.
+--app
+track
+--compat
+nbt_6.5_armv7
+--bridge
+1.21
+--bridge-uses
+show,controller
+--bridge-optional
+status,live-settings,car-data,diag,most,net,wifi,touch,service
+--bridge-most
+rx:05.*.C01,rx:05.*.C02,rx:05.*.C09,rx:05.*.C18,rx:05.*.CFA,rx:05.*.CFD,rx:05.*.CFE
+--bridge-cds
+navigation.GPSRawData,engine.temperature,sensors.temperatureExterior,sensors.fuel,driving.acceleration,driving.speedActual,driving.brakeContact,engine.RPMSpeed,driving.gear,driving.acceleratorPedal,driving.steeringWheel,engine.torque,engine.consumption
+--bridge-diag
+12:read+control+drive,18:read,29:read,30:read,40:read+control+drive,72:read+control+drive
+--bridge-net
+tcp:35000@uap0+wfd0,tcp:35001@uap0+wfd0,tcp:35002@uap0+wfd0
+# Settings: key|Label|default|choices, at most 12, six choices each.
+--setting
+source|Source|auto|auto,demo
+--setting
+oil_max|Huile max (C)|130|110,120,125,130,135,140
+--setting
+coolant_max|Eau max (C)|110|100,105,110,115,120
+--setting
+gearbox_max|Boite max (C)|110|90,100,110,120,130
+--setting
+intake_max|Admission max (C)|60|40,50,55,60,65,70
+--setting
+tyre_front|Pneus AV cible (bar)|2-3|2-0,2-1,2-2,2-3,2-4,2-5
+--setting
+tyre_rear|Pneus AR cible (bar)|2-3|2-0,2-1,2-2,2-3,2-4,2-5
+--setting
+fuel_min|Carburant mini (L)|15|5,10,15,20,25
+--setting
+volt_min|Batterie mini (V)|12-0|11-5,12-0,12-5
+--setting
+tyres|Pneus (lecture DSC)|on|on,off
+--setting
+racechrono|RaceChrono (envoi Wi-Fi)|off|off,on
+--setting
+debug_log|Debug log|off|off,on
+# What the phone app shows before an install.
+--property
+Licence|MPL-2.0; LVGL MIT; Saira OFL-1.1
+--text
+Circuit complet : chrono GPS, pneus, temperatures, graphes.
+--text=
+--text
+Sur demande : feux (FEM, REM) et clapet d'echappement.
+--text
+RaceChrono (eteint par defaut) : envoi au telephone, par Wi-Fi.
+--text=
+--text
+Ne pas manipuler en roulant.
+--icon
+release/icon.png
+--name
+Circuit

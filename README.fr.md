@@ -19,6 +19,23 @@ pont vers RaceChrono, et quelques commandes (clapet d'échappement, feux).
 > pages de feux sont faites pour un circuit fermé ou une voiture à l'arrêt, à
 > vos risques. Ne manipulez jamais l'écran en roulant. Sans lien avec BMW AG.
 
+## Deux éditions
+
+| | Édition catalogue | Édition complète |
+| --- | --- | --- |
+| Paquet | `prebuilt/track-<version>.nbt` | `prebuilt/track-full-<version>.nbt` |
+| Action sur la voiture | **Lecture seule.** Aucune commande n'est envoyée | Lecture, et sur demande : clapet, séquences de feux, safety car |
+| Autorisation diagnostic | `read` sur moteur, boîte, DSC, direction | la même, plus `control` sur le moteur et les deux modules de feux |
+| Pages | 7 (sans FEUX ni CLAPET) | 9 |
+| Compilation | `make native` (par défaut) | `make EDITION=full native` |
+| Pour | tout le monde ; celle proposée au catalogue NBTFoundry | un propriétaire qui accepte le risque, sur circuit fermé |
+
+Les deux viennent des mêmes sources : l'édition complète ajoute
+`src/controls.cpp`, le seul fichier qui change quelque chose sur la voiture.
+Elles portent le même identifiant d'application : une seule peut être
+installée à la fois (désinstaller l'une avant d'installer l'autre). Détails :
+[docs/permissions.md](docs/permissions.md) (en anglais).
+
 ## Ce que fait l'app
 
 | Page | Contenu |
@@ -30,8 +47,8 @@ pont vers RaceChrono, et quelques commandes (clapet d'échappement, feux).
 | TOURS | Liste des tours |
 | GRAPHES | 15 minutes des températures principales et des pressions de pneus |
 | R.CHRONO | Pont RaceChrono : état, adresse, liste des canaux |
-| FEUX | Séquences de feux à l'arrêt, stroboscope, et un mode « safety car » sur les clignotants |
-| CLAPET | Clapet d'échappement : auto / ouvert / fermé |
+| FEUX (édition complète) | Séquences de feux à l'arrêt, stroboscope, et un mode « safety car » sur les clignotants |
+| CLAPET (édition complète) | Clapet d'échappement : auto / ouvert / fermé |
 
 Depuis la 0.17.0, le chrono, le pont RaceChrono et le safety car continuent
 en arrière-plan quand vous quittez l'écran de l'app.
@@ -69,7 +86,8 @@ de la vraie voiture.
 2. Ajouter la clé développeur de ce projet dans l'app téléphone (Car ›
    Developer keys) : [release/developer-public.pem](release/developer-public.pem),
    empreinte `e019 de70 4392 3cc6`.
-3. Envoyer [prebuilt/track-0.17.0.nbt](prebuilt) à la voiture et valider sur
+3. Envoyer [prebuilt/track-0.18.0.nbt](prebuilt) (ou l'édition complète,
+   `track-full-0.18.0.nbt`) à la voiture et valider sur
    l'écran iDrive.
 4. Ouvrir **Circuit** depuis le menu iDrive.
 

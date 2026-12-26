@@ -181,6 +181,14 @@ enum FlapState {
   kFlapNoSpeed,     // its speed is not known: nothing sent
   kFlapNotAllowed   // the permission is not granted
 };
+/* The edition. 0, the catalogue's (the default): this program only reads the
+ * car. 1, the full one (make EDITION=full): the lamps, the safety car and the
+ * exhaust flap of src/controls.cpp as well. */
+#ifndef TRACK_CONTROLS
+#define TRACK_CONTROLS 0
+#endif
+enum { kControls = TRACK_CONTROLS };
+
 enum { kLampFog = 1, kLampHigh = 2, kLampPosition = 4, kLampReverse = 8, kLampTurn = 16,
        kLightPatterns = 7, kSafetyPattern = 5, kSafetyDirect = 6 };
 
@@ -216,7 +224,11 @@ class DiagSource {
   void probes(ProbeResult out[kProbes]) const;
   /* The lamps: a pattern (0..kLightPatterns-1) played once by this thread
    * between its readings; stopped at the next step. */
-  void lights_start(int pattern) { lights_cancel_ = false; lights_want_ = pattern; }
+  void lights_start(int pattern) {
+    if (!kControls) return;
+    lights_cancel_ = false;
+    lights_want_ = pattern;
+  }
   /* The safety car's flashing is on (or about to be): it goes on whatever the
    * page and the speed, until stopped. */
   bool lights_safety() const {
@@ -224,7 +236,7 @@ class DiagSource {
   }
   void lights_stop() { lights_want_ = -1; lights_cancel_ = true; }
   /* The exhaust flap: 0 auto, 1 open, 2 closed; sent once by this thread. */
-  void flap_set(int mode) { flap_want_ = mode; }
+  void flap_set(int mode) { if (kControls) flap_want_ = mode; }
   FlapState flap_state() const { return static_cast<FlapState>(flap_state_); }
   int flap_mode() const { return flap_mode_; }  // the last confirmed; -1: none yet
   unsigned flap_nrc() const { return flap_nrc_; }

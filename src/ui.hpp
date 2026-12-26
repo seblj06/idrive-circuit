@@ -219,8 +219,8 @@ class Screen {
   unsigned graph_generation_;
   int plot_w_, plot_h_;
   int tyre_x_, tyre_y_, tyre_dx_, tyre_dy_, tyre_w_, tyre_h_;
-  enum { kTabs = 9 };
-  lv_obj_t* tabs_[kTabs];  // the header: the pages' names
+  enum { kTabs = kControls ? 9 : 7 };  // the catalogue edition has no lamps and no flap page
+  lv_obj_t* tabs_[9];  // the header: the pages' names
   lv_obj_t* tab_mark_;     // under the one shown
   int tab_w_, head_h_;
   lv_obj_t* lights_box_;

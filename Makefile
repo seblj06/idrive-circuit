@@ -25,7 +25,16 @@ FORM ?= native
 BUILD_DIR ?= build
 OBJ_DIR := $(BUILD_DIR)/obj
 
-APP_VERSION ?= 0.17.0
+APP_VERSION ?= 0.18.0
+# The edition. catalog (the default, what NBTFoundry's catalogue builds): the
+# application only reads the car; src/controls.cpp is not compiled and
+# release/package.args asks for no `control` permission. full: the lamps, the
+# safety car and the exhaust flap as well (release/package-full.args), for an
+# owner who signs and installs it himself.
+EDITION ?= catalog
+ifeq ($(filter catalog full,$(EDITION)),)
+$(error EDITION is catalog or full, not "$(EDITION)")
+endif
 APP_SEQ ?= 1
 APP_KEY ?=
 # Sibling NBTFoundry checkouts; override as needed. The SDK is built into
@@ -47,12 +56,19 @@ endif
 # --- Our sources. An upstream project goes in third_party/ as a submodule,
 # unmodified, compiled from its own source list with -w. ---
 APP_SRC := src/main.cpp src/data.cpp src/lap.cpp src/ui.cpp src/bridge.cpp src/link.cpp
+ifeq ($(EDITION),full)
+APP_SRC += src/controls.cpp
+EDITION_FLAGS := -DTRACK_CONTROLS=1
+else
+APP_SRC += src/no_controls.cpp
+EDITION_FLAGS := -DTRACK_CONTROLS=0
+endif
 # The app's fonts, Saira Semi Condensed (tools/make_track_fonts.py): generated C.
 APP_CSRC := src/fonts/track_fonts_numbers_64.c src/fonts/track_fonts_numbers_104.c src/fonts/track_fonts_numbers_112.c src/fonts/track_fonts_gear_200.c \
 	$(foreach s,18 24 28 36 48,src/fonts/track_fonts_latin_$(s).c)
 # The SDK's UI kit draws the screens in NBT Manager's look (docs/ui.md).
 APP_INC := $(NBT_SDK_INC) $(NBT_SDK_UI_INC) -Isrc
-APP_CXXFLAGS := -std=c++11 -O2 -Wall -Wextra -Werror -fno-exceptions -fno-rtti $(CXXFLAGS)
+APP_CXXFLAGS := -std=c++11 -O2 -Wall -Wextra -Werror -fno-exceptions -fno-rtti $(EDITION_FLAGS) $(CXXFLAGS)
 ASAN_FLAGS := -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer
 objs = $(patsubst %.cpp,$(OBJ_DIR)/$(1)/%.o,$(2)) $(patsubst %.c,$(OBJ_DIR)/$(1)/%.o,$(APP_CSRC))
 
@@ -116,11 +132,11 @@ test: host $(LAP_TEST) $(SPRINT_TEST) $(ELM_TEST)
 	$(SPRINT_TEST)
 	$(ELM_TEST)
 	$(APP_ENV)=$(abspath $(HOST_APP)) NBT_MGR_DIR=$(abspath $(NBT_MGR_DIR)) NBT_SDK_DIR=$(NBT_SDK_ROOT) \
-		NBT_APP_FORM=$(FORM) $(PYTHON) -m unittest discover -s tests -v
+		NBT_APP_FORM=$(FORM) TRACK_EDITION=$(EDITION) $(PYTHON) -m unittest discover -s tests -v
 
 test-asan: $(ASAN_APP)
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
-		$(APP_ENV)=$(abspath $(ASAN_APP)) $(PYTHON) -m unittest discover -s tests -v -k Launch
+		$(APP_ENV)=$(abspath $(ASAN_APP)) TRACK_EDITION=$(EDITION) $(PYTHON) -m unittest discover -s tests -v -k Launch
 
 # Our objects only: upstream's static constructors are its business.
 check-static-init: $(call objs,host,$(APP_SRC))
@@ -148,7 +164,7 @@ GUEST_APP := $(BUILD_DIR)/nbt-$(APP).guest
 # AND MPL-2.0"): the link checks it, and refuses GPL or LGPL code in a module.
 APP_LICENSE := MPL-2.0
 MOD_COMPILE = $(NBT_MOD_CXX) $(NBT_MOD_CXXFLAGS) -O2 -std=c++11 -Wall -Wextra -Werror -fno-exceptions \
-	-fno-rtti $(APP_INC)
+	-fno-rtti $(EDITION_FLAGS) $(APP_INC)
 
 $(OBJ_DIR)/mod/%.o: %.cpp $(call stamp,mod) | nbt-sdk-mod
 	@mkdir -p $(dir $@)
@@ -236,8 +252,13 @@ endif
 # --- The signed package: release/package.args describes it; a native
 # program declares no runner (release/native.args, read after it). ---
 PACKAGE_INPUT ?= $(PAYLOAD)
+ifeq ($(EDITION),full)
+PACKAGE := $(BUILD_DIR)/$(APP)-full-$(APP_VERSION).nbt
+PACKAGE_ARGS := @release/package-full.args
+else
 PACKAGE := $(BUILD_DIR)/$(APP)-$(APP_VERSION).nbt
 PACKAGE_ARGS := @release/package.args
+endif
 
 package: $(PACKAGE_INPUT)
 	@test -f "$(APP_KEY)" || { echo "APP_KEY must name the RSA signing key"; exit 1; }

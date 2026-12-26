@@ -103,7 +103,7 @@ the developer's key accepted, then send the package.
 **Get the two files onto the phone**
 
 - the public key: [release/developer-public.pem](../release/developer-public.pem);
-- the package: `track-0.17.0.nbt`, in [prebuilt](../prebuilt) or in this
+- the package: `track-0.18.0.nbt`, in [prebuilt](../prebuilt) or in this
   repository's [Releases](../../../releases).
 
 **Add the developer key**
@@ -120,7 +120,7 @@ applications can: add only keys you trust.
 
 **Send the package**
 
-1. Phone app, **More** › **Downloads** › **Add a file**: choose `track-0.17.0.nbt`.
+1. Phone app, **More** › **Downloads** › **Add a file**: choose `track-0.18.0.nbt`.
 2. Start the install from the app. The car's screen shows "Developer key:"
    with the name you gave, and what the application asks for (car data,
    diagnostics, network).
@@ -195,6 +195,7 @@ part that stops with the screen.
 ## 9. Lamps and exhaust flap
 
 - **AVANT, ARRIÈRE, CROISÉ, SHOW, STROBO**: standing only (3 km/h at most).
+- *This chapter is for the full edition (`track-full-…nbt`). The catalogue edition has neither page and sends no command.*
 - **SAFETY CAR**: the front module's hazard function, in short flashes.
 - **SAFETY CAR 2**: direct control of the front then the rear indicators, 3
   flashes each, looping, at any speed, for as long as you want.
@@ -227,5 +228,5 @@ See [racechrono.md](racechrono.md): ready-made vehicle profile and channel table
 - Tested on one car.
 - Refresh rates depend on how fast the car answers.
 - Direct lamp control lights one corner after the other, not all four exactly together.
-- Running in the background (0.17.0) has been tried on a PC only, not on the car yet.
+- Running in the background (0.17.0) and the two editions (0.18.0) have been tried on a PC only, not on the car yet.
 - Favourite keys are seen only while Circuit is on screen.

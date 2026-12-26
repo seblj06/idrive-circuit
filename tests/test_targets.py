@@ -66,7 +66,9 @@ class TargetsTest(unittest.TestCase):
             self.assertEqual(app.stop(), 0)
             self.assertEqual((tmp / "data" / "rev_limit").read_text().split(), ["6900"])
             # A finger on a page's name in the header shows that page.
-            app = self.launch(tmp, display, theirs, TRACK_TAP="781,18,2000")
+            # (Nine names across the full edition's header, seven across the catalogue's.)
+            full = os.environ.get("TRACK_EDITION", "catalog") == "full"
+            app = self.launch(tmp, display, theirs, TRACK_TAP="781,18,2000" if full else "1001,18,2000")
             app.wait(r"page: graphs")
             self.assertEqual(app.stop(), 0)
         finally:

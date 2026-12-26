@@ -242,3 +242,35 @@ over `<data>/service.sock` (`src/link.cpp`). The screen gone, the standing lamp
 patterns end; the safety car, the timing and RaceChrono go on. Without the
 grant, or when no service answers within six seconds, there is one process as
 before. `tests/test_service.py` runs both.
+
+## Two editions: the catalogue's only reads (0.18.0)
+
+After the catalogue's review (NBTFoundry/community-apps #37) the application
+comes in two editions, from one source tree.
+
+- **catalog** (the default: `make native`, `release/package.args`). It only
+  reads. Everything that changes something on the car is in
+  `src/controls.cpp`, which this edition does not compile
+  (`src/no_controls.cpp` stands in); the lamps' and the flap's pages, their
+  two favourite keys and their names in the header are gone (seven pages);
+  every diagnostic request goes through `DiagSource::dreq`, which in this
+  edition lets `01` and `22` through and nothing else; and the package asks
+  for `12:read,18:read,29:read,30:read`: no `control`, no `drive`, no
+  lighting module. `tests/test_lights.py` (`ReadOnlyTest`) presses what used
+  to start a pattern and checks the stand-in car saw reads alone.
+- **full** (`make EDITION=full native`, `release/package-full.args`, package
+  `track-full-<version>.nbt`): as 0.17.0, with the lamps, the safety car and
+  the exhaust flap. For an owner who builds, signs and installs it himself;
+  not offered to the catalogue.
+
+RaceChrono, both editions: the phone's side can only read (`outside()` refuses
+anything but `01` and `22`), and each connection is kept only when it came in
+on the address of an interface the signed `bridge-net` rules name (`NBT_NET`;
+`came_in_allowed` in `src/bridge.cpp`, `SIOCGIFADDR`), on top of NBT Manager's
+packet filter, which opens the three ports on `uap0` and `wfd0` alone. Should
+the car tell none of those addresses, the connection is kept and the log says
+so. The setting is named "RaceChrono (envoi Wi-Fi)" and the package's
+description says what is sent (the values shown, no GPS position), to whom
+(the phone on the car's Wi-Fi) and that it is off by default.
+
+Not yet run on the car: 0.18.0 was built and tested on a desktop only.

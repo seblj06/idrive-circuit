@@ -13,11 +13,27 @@ controls (exhaust flap, lamp patterns).
 **[Watch the one-minute demo video](docs/media/circuit-demo.mp4)** (all pages, captions in French).
 
 > **Read this first.** Installing software on a head unit can brick it
-> ([DISCLAIMER.md](DISCLAIMER.md)). This application also *sends diagnostic
-> commands* to the car (exhaust flap, lamps). Flashing lamps or indicators on
+> ([DISCLAIMER.md](DISCLAIMER.md)). The **full edition** also *sends diagnostic
+> commands* to the car (exhaust flap, lamps); the catalogue edition only reads. Flashing lamps or indicators on
 > a public road is illegal in most countries: the lamp pages are for a closed
 > track or a standing car, at your own risk. Never operate the screen while
 > driving. Not affiliated with BMW AG.
+
+## Two editions
+
+| | Catalogue edition | Full edition |
+| --- | --- | --- |
+| Package | `prebuilt/track-<version>.nbt` | `prebuilt/track-full-<version>.nbt` |
+| What it does to the car | **Reads only.** No command is ever sent | Reads, and on request: exhaust flap, lamp patterns, safety car |
+| Diagnostic permission | `read` on engine, gearbox, DSC, steering | the same, plus `control` on engine and the two body modules |
+| Pages | 7 (no FEUX, no CLAPET) | 9 |
+| Build | `make native` (the default) | `make EDITION=full native` |
+| For | everybody; the one submitted to the NBTFoundry catalogue | an owner who accepts the risk, on a closed track |
+
+Both come from the same source: the full edition adds `src/controls.cpp`, the
+only file that changes anything on the car. Both carry the same application
+id, so only one can be installed at a time (remove one before installing the
+other). Details: [docs/permissions.md](docs/permissions.md).
 
 ## What it does
 
@@ -30,10 +46,10 @@ controls (exhaust flap, lamp patterns).
 | TOURS | List of laps |
 | GRAPHES | 15 minutes of the main temperatures and the tyre pressures |
 | R.CHRONO | RaceChrono bridge: status, address, channel list |
-| FEUX | Lamp patterns at standstill, strobe, and a "safety car" indicator pattern |
-| CLAPET | Exhaust flap: auto / open / closed |
+| FEUX (full edition) | Lamp patterns at standstill, strobe, and a "safety car" indicator pattern |
+| CLAPET (full edition) | Exhaust flap: auto / open / closed |
 
-From 0.17.0 the lap timer, the RaceChrono bridge and the safety car go on in
+From 0.17.0 the lap timer, the RaceChrono bridge and (full edition) the safety car go on in
 the background when you leave the application's screen.
 
 ## Screenshots
@@ -67,7 +83,8 @@ the engine page and the lap list are empty there, as they need the real car.
 2. Add this project's developer key in the phone app (Car › Developer keys):
    [release/developer-public.pem](release/developer-public.pem), fingerprint
    `e019 de70 4392 3cc6`.
-3. Send the latest package, [prebuilt/track-0.17.0.nbt](prebuilt), to the car and approve it on the
+3. Send the latest package, [prebuilt/track-0.18.0.nbt](prebuilt) (or the full edition,
+   `track-full-0.18.0.nbt`), to the car and approve it on the
    iDrive screen.
 4. Open **Circuit** from the iDrive menu.
 
@@ -77,6 +94,7 @@ The complete walk-through, from an untouched car to data in RaceChrono:
 ## Documentation
 
 - [docs/guide.md](docs/guide.md) — installation and use, A to Z
+- [docs/permissions.md](docs/permissions.md) — the two editions, every permission and why, what RaceChrono is sent
 - [docs/racechrono.md](docs/racechrono.md) — RaceChrono setup, ready-made vehicle profile, channel table
 - [docs/car-notes.md](docs/car-notes.md) — what was decoded on the F87 (identifiers, lamp functions, outputs)
 - [docs/DEVLOG.md](docs/DEVLOG.md) — version-by-version developer notes

@@ -3,13 +3,19 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <net/if.h>
 #include <netinet/in.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/select.h>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <sys/types.h>
+#ifdef __QNX__
+#include <sys/sockio.h>
+#endif
 #include <unistd.h>
 
 #include "data.hpp"
@@ -246,6 +252,56 @@ size_t Elm::line(const char* text, char* out, size_t capacity) {
 }
 
 #ifndef ELM_ONLY  // the unit test takes the adapter alone
+
+namespace {
+/* Who may connect. NBT Manager lets these ports through its packet filter on
+ * the interfaces the signed rules name and nowhere else (NBT_NET holds the
+ * rules it opened: "tcp:35000@uap0+wfd0,..."). The sockets listen on every
+ * address, as the phone's network gets its address after this starts, so
+ * this looks again at each connection: it is kept only when it came in on
+ * the address of one of those interfaces. Without NBT_NET (the desktop's
+ * tests, where nothing is opened) only this machine itself may connect.
+ * Should the car not tell any of their addresses, the connection is kept and
+ * the log says so: the filter above stays the rule. */
+bool came_in_allowed(int client, const char* what) {
+  struct sockaddr_in local;
+  socklen_t len = sizeof(local);
+  memset(&local, 0, sizeof(local));
+  if (getsockname(client, reinterpret_cast<struct sockaddr*>(&local), &len) != 0 ||
+      local.sin_family != AF_INET) {
+    return false;
+  }
+  const char* rules = getenv("NBT_NET");
+  if (!rules || !*rules) return (ntohl(local.sin_addr.s_addr) >> 24) == 127;
+  const char* at = strchr(rules, '@');
+  bool told = false;
+  while (at && *at && *at != ',') {
+    ++at;  // past '@' or '+'
+    struct ifreq req;
+    memset(&req, 0, sizeof(req));
+    size_t n = 0;
+    while (at[n] && at[n] != '+' && at[n] != ',' && n + 1 < sizeof(req.ifr_name)) {
+      req.ifr_name[n] = at[n];
+      ++n;
+    }
+    at += n;
+    while (*at && *at != '+' && *at != ',') ++at;
+    if (n == 0) continue;
+    req.ifr_addr.sa_family = AF_INET;
+    if (ioctl(client, SIOCGIFADDR, &req) != 0) continue;
+    told = true;
+    struct sockaddr_in theirs;
+    memcpy(&theirs, &req.ifr_addr, sizeof(theirs));
+    if (theirs.sin_addr.s_addr == local.sin_addr.s_addr) return true;
+  }
+  if (!told) {
+    nbt::app::log_info("racechrono: %s: the interfaces' addresses are not known, kept", what);
+    return true;
+  }
+  nbt::app::log_info("racechrono: %s: not from the phone's network, refused", what);
+  return false;
+}
+}  // namespace
 // --- The server ---
 
 ObdBridge::ObdBridge(DiagSource* diag, const Store* store)
@@ -381,6 +437,10 @@ void ObdBridge::run() {
     if (select(listen_fd_ + 1, &set, NULL, NULL, &wait) <= 0) continue;
     const int client = accept(listen_fd_, NULL, NULL);
     if (client < 0) continue;
+    if (!came_in_allowed(client, "the adapter")) {
+      close(client);
+      continue;
+    }
     nbt::app::log_info("racechrono: connected");
     connected_ = true;
     serve(client);
@@ -543,6 +603,10 @@ void RcStream::run() {
     if (select(listen_fd_ + 1, &set, NULL, NULL, &wait) <= 0) continue;
     const int client = accept(listen_fd_, NULL, NULL);
     if (client < 0) continue;
+    if (!came_in_allowed(client, "a stream")) {
+      close(client);
+      continue;
+    }
     nbt::app::log_info("racechrono: stream %d connected", set_ + 1);
     connected_ = true;
     unsigned count = 0;

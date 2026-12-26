@@ -656,7 +656,7 @@ void Screen::build(lv_obj_t* screen, int width, int height) {
   tab_w_ = w_ / kTabs;
   lv_obj_t* head = nbt::ui::draw::box(screen, 0, 0, w_, head_h_, kHead, LV_OPA_COVER, 0);
   if (head) {
-    static const char* const pages[kTabs] = {"DASH", "CIRCUIT", "MOTEUR", "PILOTAGE", "TOURS", "GRAPHES", "R.CHRONO", "FEUX", "CLAPET"};
+    static const char* const pages[9] = {"DASH", "CIRCUIT", "MOTEUR", "PILOTAGE", "TOURS", "GRAPHES", "R.CHRONO", "FEUX", "CLAPET"};
     nbt::ui::draw::box(head, 0, head_h_ - 1, w_, 1, kEdge, LV_OPA_COVER, 0);
     const int lh = lv_font_get_line_height(f18);
     for (int i = 0; i < kTabs; ++i) {
@@ -971,7 +971,7 @@ bool Screen::rev_tile_at(int x, int y) const {
 
 int Screen::page_step(int page, int step) {
   const int tab = page == kDashPage ? 0 : page + 1;
-  const int next = (tab + (step > 0 ? 1 : kPageCount - 1)) % kPageCount;
+  const int next = (tab + (step > 0 ? 1 : kTabs - 1)) % kTabs;
   return next == 0 ? static_cast<int>(kDashPage) : next - 1;
 }
 
@@ -1113,8 +1113,10 @@ void Screen::show_page(int page) {
   page_shown_ = page;
   for (int i = 0; i < kTabs; ++i) set_color(tabs_[i], i == tab ? kText : kMuted);
   // The lamps' name in amber while the safety car's flashing is on.
-  set_text(tabs_[7], safety_on_ ? "SAFETY CAR" : "FEUX");
-  if (safety_on_) set_color(tabs_[7], 0xFFA000);
+  if (kControls) {
+    set_text(tabs_[7], safety_on_ ? "SAFETY CAR" : "FEUX");
+    if (safety_on_) set_color(tabs_[7], 0xFFA000);
+  }
   move(tab_mark_, tab * tab_w_, head_h_ - p(4));
 }
 

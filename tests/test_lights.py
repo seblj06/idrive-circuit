@@ -17,6 +17,9 @@ import unittest
 from test_track import App, controller_state, xvfb
 
 PUSH = 1
+# The edition under test (the Makefile's EDITION): the controls exist in the
+# full one alone; the catalogue's is shown to send nothing but reads.
+FULL = os.environ.get("TRACK_EDITION", "catalog") == "full"
 
 
 class Car(threading.Thread):
@@ -28,6 +31,7 @@ class Car(threading.Thread):
         self.speed_asked = 0
         self.rem = []  # every request to the rear module
         self.dme = []  # every request to the engine computer that is not a read
+        self.writes = []  # every request to any unit that is not a read (01, 22)
 
     def run(self):
         self.sock.settimeout(0.2)
@@ -41,6 +45,8 @@ class Car(threading.Thread):
             ecu, ident = data[1], struct.unpack_from("<H", data, 2)[0]
             uds = bytes(data[6:])
             answer = bytes([0x7F, uds[0], 0x31])
+            if uds[0] not in (0x01, 0x22):
+                self.writes.append("%02x:%s" % (ecu, uds.hex()))
             if ecu == 0x40:
                 self.fem.append(uds.hex())
                 if uds == bytes.fromhex("22f150"):
@@ -74,7 +80,7 @@ class Car(threading.Thread):
                 pass
 
 
-class LightsTest(unittest.TestCase):
+class Played:
     def play(self, check, page="6", pattern=None, key=PUSH, **car_args):
         display_proc, display = xvfb()
         holder = tempfile.TemporaryDirectory()
@@ -117,6 +123,34 @@ class LightsTest(unittest.TestCase):
             os.close(10)
             holder.cleanup()
 
+
+@unittest.skipIf(FULL, "the catalogue edition's")
+class ReadOnlyTest(Played, unittest.TestCase):
+    """The catalogue edition: whatever is pressed, on whatever page, the car
+    is asked reads and nothing else, and the lighting modules nothing at all."""
+
+    def nothing(self, app, car):
+        time.sleep(4.0)
+        self.assertEqual(car.writes, [])
+        self.assertEqual(car.fem, [])
+        self.assertEqual(car.rem, [])
+        self.assertEqual(car.dme, [])
+
+    def test_the_knob_on_what_was_the_lamps_page_asks_nothing(self):
+        self.play(self.nothing, page="6", pattern=6)
+
+    def test_the_knob_on_what_was_the_flap_page_asks_nothing(self):
+        self.play(self.nothing, page="7")
+
+    def test_favourite_key_3_asks_nothing(self):
+        self.play(self.nothing, page="8", key=1 << 18)
+
+    def test_favourite_key_4_asks_nothing(self):
+        self.play(self.nothing, page="8", key=1 << 19)
+
+
+@unittest.skipUnless(FULL, "the full edition's")
+class LightsTest(Played, unittest.TestCase):
     def test_the_knob_plays_the_pattern_in_the_modules_session(self):
         def check(app, car):
             app.wait(r"lights: pattern 0")

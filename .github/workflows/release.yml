@@ -34,5 +34,7 @@ jobs:
             exit 0
           fi
           notes=$(awk -v v="(${version})" 'index($0, v) && /^## / {on=1; print; next} /^## / {on=0} on' docs/DEVLOG.md)
-          gh release create "v${version}" "$package" release/developer-public.pem racechrono/*.rcz \
+          full="prebuilt/track-full-${version}.nbt"
+          test -f "$full" || full=""
+          gh release create "v${version}" "$package" $full release/developer-public.pem racechrono/*.rcz \
             --title "Circuit ${version}" --notes "${notes:-Circuit ${version}}"
